@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin · GSD Hub</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#00ff72;--mint:#9cffc7;--text:#f4fff7;--muted:#a8e9bb}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 12% 8%,rgba(0,255,114,.18),transparent 26%),linear-gradient(135deg,#010201,#06130a 45%,#020403)}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,255,114,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,114,.045) 1px,transparent 1px);background-size:32px 32px}
+.wrap{width:min(1200px,94vw);margin:auto;position:relative;padding:42px 0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}
+a{color:#caffd8;text-decoration:none}
+h1{font-size:48px;margin:0 0 8px;letter-spacing:-.04em}
+p{color:var(--muted);line-height:1.7}
+.panel{border:1px solid rgba(0,255,114,.18);border-radius:26px;padding:24px;background:rgba(5,14,8,.68);margin:18px 0}
+.drop{border:1px dashed rgba(0,255,114,.48);border-radius:22px;padding:30px;text-align:center;background:rgba(0,255,114,.055)}
+.drop.drag{background:rgba(0,255,114,.12)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{font-weight:900;color:#caffd8;font-size:13px}
+input,select,textarea{width:100%;margin-top:8px;background:#020604;border:1px solid rgba(0,255,114,.22);color:white;border-radius:14px;padding:13px;outline:none}
+textarea{min-height:80px}
+button{border:none;border-radius:14px;padding:14px 16px;background:var(--green);color:#001d0b;font-weight:950;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(0,255,114,.2)}
+button.secondary{background:rgba(0,255,114,.08);border:1px solid rgba(0,255,114,.22);color:#caffd8}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border-bottom:1px solid rgba(0,255,114,.10);padding:10px;text-align:left;font-size:14px}
+th{color:#9cffc7}
+.badge{display:inline-flex;padding:5px 8px;border-radius:999px;background:rgba(0,255,114,.12);border:1px solid rgba(0,255,114,.22);font-size:12px}
+.code{font-family:Consolas,monospace;color:#9cffc7}
+.notice{font-size:13px;color:#9ee7b5}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<script>
+const savedAdminKey = sessionStorage.getItem("gsd_admin_code");
+const adminKey = savedAdminKey || prompt("관리자 인증 코드를 입력하세요.");
+if(adminKey !== "13119gkgma@"){
+    sessionStorage.removeItem("gsd_admin_code");
+    document.body.innerHTML = `
+    <div style="
+        background:#03140c;
+        color:#00ff88;
+        height:100vh;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-family:sans-serif;
+        font-size:32px;
+        font-weight:700;
+    ">
+        ACCESS DENIED
+    </div>`;
+    throw new Error("Access denied");
+}
+sessionStorage.setItem("gsd_admin_code", adminKey);
+</script>
+
+<div class="grid"></div>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Admin Upload Builder</h1>
+      <p>파일 이름을 기준으로 플랫폼/등급/버전을 자동 인식하고 manifest.json을 만들어줍니다.</p>
+    </div>
+    <a href="/">← 사이트로 돌아가기</a>
+  </div>
+
+  <div class="panel">
+    <div class="drop" id="drop">
+      <b>파일을 여기로 드래그하거나 클릭해서 선택</b>
+      <p class="notice">추천 파일명: <span class="code">이름_platform_license_v1.0.ext</span> 예: <span class="code">delta_windows_free_v1.2.zip</span></p>
+      <input id="fileInput" type="file" multiple hidden>
+    </div>
+  </div>
+
+  <div class="panel"><h2>Roblox 최신 버전 기준</h2><p class="notice">비워두면 자동 확인을 시도합니다. 자동 확인이 안 되면 여기에 현재 Roblox 버전을 입력하세요.</p><div class="grid2"><div><label>현재 Roblox 버전</label><input id="siteRobloxVersion" placeholder="예: version-xxxxxxxx"></div><div><label>비교 방식</label><input value="카드별 지원 버전과 비교" readonly></div></div></div>
+
+<div class="panel">
+    <h2>빌드 추가/수정</h2>
+    <div class="grid2">
+      <div><label>이름</label><input id="name" placeholder="Delta Windows"></div>
+      <div><label>ID</label><input id="id" placeholder="delta"></div>
+      <div><label>플랫폼</label><select id="platform"><option value="windows">Windows</option><option value="mac">macOS</option><option value="android">Android</option><option value="ios">iOS</option></select></div>
+      <div><label>등급</label><select id="license"><option value="free">Free</option><option value="paid">Premium</option></select></div>
+      <div><label>버전</label><input id="version" placeholder="1.0"></div>
+      <div><label>추천 점수</label><input id="recommended" type="number" value="80"></div>
+      <div><label>업데이트 날짜</label><input id="updated" type="date"></div><div><label>지원 Roblox 버전</label><input id="robloxVersion" placeholder="현재 Roblox 버전"></div>
+      <div><label>파일 경로</label><input id="file" placeholder="downloads/delta_windows_free_v1.0.zip"></div><div><label>업데이트 확인 방식</label><select id="sourceType"><option value="manual">수동</option><option value="github">GitHub 릴리즈</option><option value="direct">JSON API</option><option value="website">공식 사이트</option></select></div><div><label>실행기 공식/GitHub/API 주소</label><input id="sourceUrl" placeholder="https://github.com/owner/repo 또는 공식 사이트"></div><div><label>소스 최신 버전</label><input id="sourceVersion" placeholder="예: 1.3.40"></div>
+    </div>
+    <label>한국어 설명</label><textarea id="descKo"></textarea>
+    <label>English Description</label><textarea id="descEn"></textarea>
+    <label>日本語説明</label><textarea id="descJp"></textarea>
+    <div class="actions">
+      <button onclick="addBuild()">목록에 추가</button>
+      <button class="secondary" onclick="clearForm()">입력 초기화</button>
+      <button class="secondary" onclick="loadCurrentManifest()">현재 manifest 불러오기</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>빌드 목록</h2>
+    <div class="actions">
+      <button onclick="saveToBrowser()">브라우저 임시 저장</button><button onclick="downloadManifest()">manifest.json 다운로드</button><button onclick="saveManifestToGitHub()">GitHub API 저장</button>
+      <button class="secondary" onclick="copyManifest()">JSON 복사</button>
+      <button class="secondary" onclick="resetList()">목록 비우기</button><button class="secondary" onclick="clearBrowserSave()">브라우저 저장 삭제</button>
+    </div>
+    <p class="notice">브라우저 임시 저장은 manifest.json을 불러올 수 없을 때만 예비 데이터로 사용됩니다. GitHub API 저장을 쓰면 루트 manifest.json이 GitHub 저장소에 커밋되고, GitHub 연결 배포가 자동 갱신됩니다.</p><p id="githubSaveStatus" class="notice"></p>
+    <div class="table"><table><thead><tr><th>이름</th><th>플랫폼</th><th>등급</th><th>버전</th><th>Roblox</th><th>파일</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+</div>
+
+<script>
+let builds = [];
+
+function slug(s){return (s||"").toLowerCase().replace(/\.[^.]+$/,"").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")}
+function today(){return new Date().toISOString().slice(0,10)}
+
+function parseFile(file){
+  const name = file.name;
+  const ext = name.split(".").pop().toUpperCase();
+  const base = name.replace(/\.[^.]+$/,"");
+  const parts = base.split("_");
+  let platform = "windows", license = "free", version = "1.0";
+  if(parts.includes("windows")) platform="windows";
+  if(parts.includes("mac") || parts.includes("macos")) platform="mac";
+  if(parts.includes("android")) platform="android";
+  if(parts.includes("ios")) platform="ios";
+  if(parts.includes("premium") || parts.includes("paid")) license="paid";
+  if(parts.includes("free")) license="free";
+  const v = parts.find(p=>/^v?\d+(\.\d+)*$/i.test(p));
+  if(v) version = v.replace(/^v/i,"");
+  const firstPlatformIndex = parts.findIndex(p=>["windows","mac","macos","android","ios"].includes(p));
+  const rawName = firstPlatformIndex>0 ? parts.slice(0, firstPlatformIndex).join(" ") : parts[0];
+  const title = rawName.replace(/\b\w/g,m=>m.toUpperCase()) + " " + (platform==="mac"?"macOS":platform==="ios"?"iOS":platform[0].toUpperCase()+platform.slice(1));
+  document.getElementById("name").value = title;
+  document.getElementById("id").value = slug(rawName || base);
+  document.getElementById("platform").value = platform;
+  document.getElementById("license").value = license;
+  document.getElementById("version").value = version;
+  document.getElementById("recommended").value = license==="paid" ? 95 : 80;
+  document.getElementById("updated").value = today();
+  document.getElementById("file").value = "downloads/" + name;
+  if(document.getElementById("robloxVersion")) document.getElementById("robloxVersion").value = "";
+  document.getElementById("descKo").value = `${platformLabel(platform)}용 ${license==="paid"?"프리미엄":"무료"} Roblox 실행기 빌드`;
+  document.getElementById("descEn").value = `${license==="paid"?"Premium":"Free"} Roblox executor build for ${platformLabel(platform)}`;
+  document.getElementById("descJp").value = `${platformLabel(platform)}向け${license==="paid"?"プレミアム":"無料"}Robloxビルド`;
+}
+function platformLabel(p){return p==="mac"?"macOS":p==="ios"?"iOS":p==="windows"?"Windows":"Android"}
+
+function currentForm(){
+  const title = document.getElementById("name").value.trim();
+  return {
+    id: document.getElementById("id").value.trim() || slug(title),
+    platform: document.getElementById("platform").value,
+    license: document.getElementById("license").value,
+    version: document.getElementById("version").value.trim() || "1.0",
+    format: (document.getElementById("file").value.split(".").pop() || "ZIP").toUpperCase(),
+    file: document.getElementById("file").value.trim(),
+    name: {ko:title,en:title,jp:title},
+    desc: {
+      ko:document.getElementById("descKo").value.trim(),
+      en:document.getElementById("descEn").value.trim(),
+      jp:document.getElementById("descJp").value.trim()
+    },
+    recommended: Number(document.getElementById("recommended").value || 0),
+    updated: document.getElementById("updated").value || today(),
+    robloxVersion: document.getElementById("robloxVersion") ? document.getElementById("robloxVersion").value.trim() : "",
+    sourceType: document.getElementById("sourceType") ? document.getElementById("sourceType").value : "manual",
+    sourceUrl: document.getElementById("sourceUrl") ? document.getElementById("sourceUrl").value.trim() : "",
+    sourceVersion: document.getElementById("sourceVersion") ? document.getElementById("sourceVersion").value.trim() : ""
+  }
+}
+function addBuild(){
+  const b = currentForm();
+  if(!b.name.ko || !b.file){alert("이름과 파일 경로는 필요합니다.");return;}
+  const i = builds.findIndex(x=>x.id===b.id);
+  if(i>=0) builds[i]=b; else builds.push(b);
+  render();
+  saveToBrowser(false);
+}
+function render(){
+  document.getElementById("tbody").innerHTML = builds.map((b,i)=>`
+    <tr>
+      <td>${b.name.ko}</td><td><span class="badge">${platformLabel(b.platform)}</span></td>
+      <td>${b.license==="paid"?"Premium":"Free"}</td><td>v${b.version}</td><td>${b.robloxVersion||"-"}</td><td class="code">${b.file}</td>
+      <td><button class="secondary" onclick="editBuild(${i})">수정</button> <button class="secondary" onclick="removeBuild(${i})">삭제</button></td>
+    </tr>`).join("");
+}
+function editBuild(i){
+  const b = builds[i];
+  if(!b) return;
+
+  document.getElementById("name").value = b.name?.ko || b.name?.en || "";
+  document.getElementById("id").value = b.id || "";
+  document.getElementById("platform").value = b.platform || "windows";
+  document.getElementById("license").value = b.license || "free";
+  document.getElementById("version").value = b.version || "";
+  document.getElementById("file").value = b.file || "";
+  document.getElementById("descKo").value = b.desc?.ko || "";
+  document.getElementById("descEn").value = b.desc?.en || "";
+  document.getElementById("descJp").value = b.desc?.jp || "";
+
+  if(document.getElementById("robloxVersion")) {
+    document.getElementById("robloxVersion").value = b.robloxVersion || "";
+  }
+  if(document.getElementById("recommended")) {
+    document.getElementById("recommended").value = b.recommended || 80;
+  }
+  if(document.getElementById("updated")) {
+    document.getElementById("updated").value = b.updated || today();
+  }
+  if(document.getElementById("sourceType")) {
+    document.getElementById("sourceType").value = b.sourceType || "manual";
+  }
+  if(document.getElementById("sourceUrl")) {
+    document.getElementById("sourceUrl").value = b.sourceUrl || "";
+  }
+  if(document.getElementById("sourceVersion")) {
+    document.getElementById("sourceVersion").value = b.sourceVersion || "";
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function removeBuild(i){builds.splice(i,1);render();saveToBrowser(false)}
+function clearForm(){document.querySelectorAll("input,textarea").forEach(x=>{if(x.type!=="file")x.value=""});document.getElementById("updated").value=today();document.getElementById("recommended").value=80}
+function resetList(){if(confirm("목록을 비울까요?")){builds=[];render();saveToBrowser(false)}}
+
+function saveToBrowser(showAlert=true){
+  localStorage.setItem("gsd_manifest_override", manifestText());
+  if(showAlert) alert("브라우저에 임시 저장했습니다. 실제 사이트는 루트의 manifest.json을 우선 읽습니다.");
+}
+function clearBrowserSave(){
+  localStorage.removeItem("gsd_manifest_override");
+  alert("브라우저 저장을 삭제했습니다. 이제 index.html은 manifest.json을 다시 읽습니다.");
+}
+
+function manifestText(){return JSON.stringify({site:{robloxVersion:document.getElementById("siteRobloxVersion")?document.getElementById("siteRobloxVersion").value.trim():""},builds}, null, 2)}
+function downloadManifest(){
+  const blob = new Blob([manifestText()], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "manifest.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+async function copyManifest(){await navigator.clipboard.writeText(manifestText());alert("복사 완료");}
+
+function setGitHubSaveStatus(message, isError=false){
+  const el = document.getElementById("githubSaveStatus");
+  if(!el) return;
+  el.textContent = message || "";
+  el.style.color = isError ? "#ff8585" : "#9ee7b5";
+}
+
+async function saveManifestToGitHub(){
+  let code = sessionStorage.getItem("gsd_admin_code");
+  if(!code){
+    code = prompt("관리자 인증 코드를 입력하세요.");
+    if(!code) return;
+  }
+
+  let manifest;
+  try{
+    manifest = JSON.parse(manifestText());
+  }catch(e){
+    setGitHubSaveStatus("manifest JSON 생성에 실패했습니다.", true);
+    return;
+  }
+
+  if(!Array.isArray(manifest.builds)){
+    setGitHubSaveStatus("manifest.builds 배열이 없습니다.", true);
+    return;
+  }
+
+  setGitHubSaveStatus("GitHub API로 manifest.json 저장 중...");
+  try{
+    const res = await fetch("/.netlify/functions/save-manifest", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Code": code
+      },
+      body: JSON.stringify({
+        manifest,
+        message: "Update manifest.json from GSD Hub admin"
+      })
+    });
+
+    const data = await res.json().catch(()=>({error:"응답을 JSON으로 읽을 수 없습니다."}));
+    if(!res.ok){
+      if(res.status === 401 || res.status === 403) sessionStorage.removeItem("gsd_admin_code");
+      setGitHubSaveStatus(data.error || "GitHub 저장 실패", true);
+      return;
+    }
+
+    sessionStorage.setItem("gsd_admin_code", code);
+    localStorage.removeItem("gsd_manifest_override");
+    setGitHubSaveStatus("GitHub 저장 완료: " + (data.commitSha ? data.commitSha.slice(0,7) : "커밋 생성됨") + " · Netlify/GitHub Pages 재배포가 끝나면 사이트에 반영됩니다.");
+  }catch(e){
+    setGitHubSaveStatus("GitHub 저장 요청 실패: " + e.message, true);
+  }
+}
+function applyCurrentManifest(data){
+  if(document.getElementById("siteRobloxVersion")) {
+    document.getElementById("siteRobloxVersion").value = data?.site?.robloxVersion || "";
+  }
+  builds = Array.isArray(data?.builds) ? data.builds : [];
+  render();
+  return Array.isArray(data?.builds);
+}
+async function loadCurrentManifest(){
+  try{
+    const r = await fetch("/manifest.json?ts="+Date.now(), {cache:"no-store"});
+    if(r.ok){
+      const data = await r.json();
+      if(applyCurrentManifest(data)) return;
+    }
+  }catch(e){}
+
+  try{
+    const local = localStorage.getItem("gsd_manifest_override");
+    if(local){
+      const data = JSON.parse(local);
+      if(Array.isArray(data.builds) && data.builds.length){
+        applyCurrentManifest(data);
+        return;
+      }
+    }
+  }catch(e){}
+
+  alert("manifest.json을 불러올 수 없습니다.");
+}
+const drop = document.getElementById("drop");
+const input = document.getElementById("fileInput");
+drop.onclick = ()=>input.click();
+drop.ondragover = e=>{e.preventDefault();drop.classList.add("drag")};
+drop.ondragleave = ()=>drop.classList.remove("drag");
+drop.ondrop = e=>{
+  e.preventDefault();drop.classList.remove("drag");
+  [...e.dataTransfer.files].forEach(parseFile);
+};
+input.onchange = ()=>[...input.files].forEach(parseFile);
+document.getElementById("updated").value=today();
+loadCurrentManifest();
+</script>
+
+<script>
+function openAdminPanel(){
+    const code = prompt("관리자 인증 코드를 입력하세요.");
+    if(code === "13119gkgma@"){
+        sessionStorage.setItem("gsd_admin_code", code);
+        window.location.href="/admin/";
+    } else if(code !== null){
+        alert("인증 실패");
+    }
+}
+</script>
+
+</body>
+</html>

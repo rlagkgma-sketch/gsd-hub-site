@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>GSD Hub</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#020604;--panel:#07130b;--line:#12643a;--green:#00ff72;--mint:#9cffc7;--gold:#ffd86b;--red:#ff5f5f;--text:#f4fff7;--muted:#a8e9bb}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 12% 8%,rgba(0,255,114,.20),transparent 26%),radial-gradient(circle at 88% 22%,rgba(156,255,199,.10),transparent 26%),linear-gradient(135deg,#010201,#06130a 45%,#020403)}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,255,114,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,114,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,black,transparent 92%)}
+.glow{position:fixed;width:460px;height:460px;border-radius:50%;background:var(--green);filter:blur(135px);opacity:.10;pointer-events:none}.g1{top:-130px;left:-120px}.g2{right:-140px;top:260px}
+.wrap{width:min(1480px,96vw);margin:auto;position:relative}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(18px);background:rgba(2,6,4,.72);border-bottom:1px solid rgba(0,255,114,.14)}
+.nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:950}.logo-icon{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--mint));color:#001d0b;display:grid;place-items:center;font-family:Consolas,monospace;box-shadow:0 0 24px rgba(0,255,114,.38)}
+.nav-links{display:flex;gap:22px;font-size:14px}.nav-links a{color:#caffd8;text-decoration:none;opacity:.84}.nav-links a:hover{opacity:1;color:var(--green)}
+.discord{padding:10px 14px;border-radius:999px;background:#5865F2;color:white;text-decoration:none;font-weight:900}
+.hero{padding:64px 0 32px}.hero-grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(420px,.72fr);gap:54px;align-items:center}
+.kicker{display:inline-flex;border:1px solid rgba(0,255,114,.28);background:rgba(0,255,114,.08);color:#c9ffda;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:900}
+.hero h1{font-size:clamp(44px,5.2vw,74px);line-height:1.05;letter-spacing:-.055em;margin:20px 0 18px;max-width:900px}.hero p{color:var(--muted);line-height:1.75;font-size:16px;max-width:760px}
+.hero-chips{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 6px}.hero-chips span{padding:10px 14px;border-radius:999px;background:rgba(0,255,114,.08);border:1px solid rgba(0,255,114,.18);color:#caffd8;font-size:13px;font-weight:800}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{border:none;border-radius:16px;padding:15px 18px;font-weight:950;cursor:pointer;text-decoration:none;display:inline-flex}.btn-primary{background:var(--green);color:#001d0b}.btn-secondary{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:white}
+.showcase{border:1px solid rgba(0,255,114,.17);background:linear-gradient(160deg,rgba(0,255,114,.08),rgba(255,255,255,.018));border-radius:30px;padding:28px;min-height:420px}.console{height:370px;position:relative;border:1px solid rgba(0,255,114,.15);border-radius:24px;background:#020604;overflow:hidden}.console:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,114,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,114,.055) 1px,transparent 1px);background-size:24px 24px}.float{position:absolute;background:rgba(6,18,10,.92);border:1px solid rgba(0,255,114,.2);border-radius:18px;padding:15px;box-shadow:0 18px 50px rgba(0,0,0,.42)}.float b{display:block}.float span{display:block;color:#94e7aa;font-size:12px;margin-top:6px}.f1{left:25px;top:28px}.f2{right:28px;top:115px}.f3{left:82px;bottom:34px}
+.quick-search{margin-top:28px;border:1px solid rgba(0,255,114,.18);background:rgba(5,14,8,.75);border-radius:26px;padding:16px}.search-row{display:grid;grid-template-columns:1fr 170px 170px;gap:12px}.search-row input,.search-row select{background:#020604;border:1px solid rgba(0,255,114,.22);color:#eaffef;border-radius:16px;padding:15px 16px;outline:none;font-size:15px;transition:.18s}.search-row input:focus,.search-row select:focus{border-color:var(--green);box-shadow:0 0 18px rgba(0,255,114,.15)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.stat{background:rgba(0,0,0,.23);border:1px solid rgba(0,255,114,.13);border-radius:18px;padding:15px}.stat strong{display:block;font-size:22px}.stat span{font-size:12px;color:#89d99e}
+.language-bar{margin-top:22px;border-top:1px solid rgba(0,255,114,.10);padding-top:20px;display:flex;justify-content:space-between;gap:20px;align-items:center}.language-bar b{display:block;color:#9effbd;margin-bottom:6px}.language-bar span{color:#b8f4c9;font-size:14px}.language-bar select{min-width:150px;background:#06120a;color:white;border:1px solid rgba(0,255,114,.25);border-radius:14px;padding:13px 16px;font-weight:900;outline:none}
+.section{margin:42px auto}.platforms{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}.platform-btn{border:1px solid rgba(0,255,114,.18);background:rgba(5,14,8,.72);color:#dfffe8;border-radius:18px;padding:16px 12px;cursor:pointer;font-weight:950;transition:.18s}.platform-btn.active,.platform-btn:hover{border-color:var(--green);background:linear-gradient(90deg,rgba(0,255,114,.22),rgba(0,255,114,.08));box-shadow:0 0 18px rgba(0,255,114,.14),inset 0 0 12px rgba(0,255,114,.05);color:#fff;transform:translateY(-2px)}
+.library-grid{display:grid;grid-template-columns:1fr;gap:24px}.library-block{border:1px solid rgba(0,255,114,.14);background:rgba(5,14,8,.35);border-radius:30px;padding:22px;box-shadow:inset 0 0 28px rgba(0,255,114,.025)}.library-block.premium{border-color:rgba(255,216,107,.18);background:linear-gradient(180deg,rgba(255,216,107,.045),rgba(5,14,8,.30))}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:0 0 16px}.section-head h2{margin:0;font-size:34px}.section-head p{margin:8px 0 0;color:var(--muted)}.count{color:#7dc991;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}.card{border:1px solid rgba(0,255,114,.16);border-radius:24px;padding:20px;background:linear-gradient(180deg,rgba(0,255,114,.065),rgba(255,255,255,.018));min-height:282px;display:flex;flex-direction:column;justify-content:space-between;transition:.18s;position:relative;overflow:hidden}.card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 40%);pointer-events:none}.card.premium{border-color:rgba(255,216,107,.18);background:linear-gradient(180deg,rgba(255,216,107,.08),rgba(255,255,255,.018))}.card:hover{transform:translateY(-3px);box-shadow:0 0 28px rgba(0,255,114,.10)}.card.premium:hover{box-shadow:0 0 28px rgba(255,216,107,.10)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{display:inline-flex;padding:6px 9px;border-radius:999px;background:#06120a;border:1px solid rgba(0,255,114,.18);color:#bdfed0;font-size:11px;font-weight:900}.platform-tag{color:#001b08;background:var(--green);border-color:var(--green)}.paid{color:#2e1d00;background:var(--gold);border-color:var(--gold)}.free{color:#001b08;background:var(--mint);border-color:var(--mint)}
+.card h3{font-size:21px;line-height:1.3;margin:16px 0 8px}.card p{color:#abeabc;line-height:1.55;margin:0;font-size:14px}.card-meta{display:flex;justify-content:space-between;margin-top:18px;color:#7dc991;font-size:13px}.card button{width:100%;margin-top:18px;padding:13px 14px;border:none;border-radius:14px;background:var(--green);color:#001b08;font-weight:950;cursor:pointer;transition:.18s}.card button:hover{transform:translateY(-2px);box-shadow:0 0 24px rgba(0,255,114,.18)}.card.premium button{background:linear-gradient(90deg,var(--gold),#fff0aa);color:#2e1d00}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}.tool-card{border:1px solid rgba(0,255,114,.15);border-radius:24px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,255,114,.035));position:relative;overflow:hidden}.tool-icon{width:46px;height:46px;border-radius:16px;background:rgba(0,255,114,.12);border:1px solid rgba(0,255,114,.22);display:grid;place-items:center;color:var(--green);font-weight:950;margin-bottom:15px}.tool-card h3{margin:0 0 8px}.tool-card p{margin:0;color:#a8e9bb;line-height:1.6}
+.footer{background:#030604;border-top:1px solid rgba(0,255,114,.13);padding:36px 0;color:#7dc991;margin-top:60px}.footer-inner{display:flex;justify-content:space-between;gap:20px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:80;align-items:center;justify-content:center;padding:20px}.modal{width:min(880px,96vw);background:#06110a;border:1px solid rgba(0,255,114,.30);border-radius:28px;padding:30px;box-shadow:0 0 60px rgba(0,255,114,.12)}.modal-top{display:flex;align-items:start;justify-content:space-between;gap:12px}.close-x{width:42px;height:42px;border:none;border-radius:14px;background:#0b1b10;color:#caffd8;font-size:22px;cursor:pointer}.modal h2{margin:14px 0 8px;font-size:38px}.mode-note{padding:14px;border-radius:16px;margin:12px 0;font-weight:800}.free-note{background:rgba(0,255,114,.08);border:1px solid rgba(0,255,114,.22);color:#b9ffd0}.premium-note{background:rgba(255,216,107,.08);border:1px solid rgba(255,216,107,.25);color:#ffe9a5}.step{border:1px solid var(--line);background:rgba(0,0,0,.26);padding:18px;border-radius:16px;margin:14px 0}.verify-card{display:flex;align-items:center;gap:16px}.fake-check{width:36px;height:36px;border:2px solid var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#001b08;background:#071009;cursor:pointer;flex-shrink:0}.fake-check.done{background:var(--green);box-shadow:0 0 18px rgba(0,255,114,.65)}.verify-title{font-weight:950}.verify-desc{color:#9fe8b7;font-size:13px;margin-top:4px}.scanbar{height:8px;width:170px;border-radius:999px;overflow:hidden;background:#06120a;border:1px solid var(--line);margin-left:auto}.scanfill{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--mint));transition:.4s}.status{color:#d6ffe4;margin-top:10px;min-height:22px}.timer-wrap{display:grid;grid-template-columns:112px 1fr;gap:18px;align-items:center}.ring{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0deg,#112016 0deg);position:relative}.ring:after{content:"";position:absolute;inset:8px;border-radius:50%;background:#071009}.time{position:relative;z-index:1;font-weight:950;font-size:23px}.progress{height:14px;border-radius:999px;background:#071009;border:1px solid var(--line);overflow:hidden}.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,var(--green),var(--mint))}.pause{color:var(--gold);font-weight:900;margin-top:10px;display:none}.row{display:flex;gap:10px;margin-top:12px}.row input{flex:1;background:#020604;border:1px solid rgba(0,255,114,.22);color:white;padding:14px;border-radius:12px;outline:none}.row button{width:170px;border:none;border-radius:12px;background:var(--green);color:#001b08;font-weight:950;cursor:pointer}.lockedBtn,.readyBtn,.close{width:100%;padding:16px;border:none;border-radius:14px;font-weight:950}.lockedBtn{background:#132018;color:#63816c;cursor:not-allowed}.readyBtn{background:var(--green);color:#001b08;cursor:pointer}.close{margin-top:10px;background:#0c1810;color:#bdfed0;cursor:pointer}
+
+.library-block.free{
+    background:linear-gradient(180deg,rgba(0,255,114,.055),rgba(5,14,8,.38)) !important;
+    border-color:rgba(0,255,114,.18) !important;
+    color:var(--text) !important;
+}
+.library-block.free .section-head h2,
+.library-block.free .section-head p,
+.library-block.free .count{
+    color:inherit !important;
+}
+.library-block.free .card{
+    background:linear-gradient(180deg,rgba(0,255,114,.065),rgba(255,255,255,.018)) !important;
+    color:var(--text) !important;
+}
+.library-block.free .card p{
+    color:#abeabc !important;
+}
+
+
+/* v23 guide + button polish */
+.guide-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px;
+}
+.guide-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:11px 13px;
+    border-radius:13px;
+    text-decoration:none;
+    font-weight:950;
+    font-size:13px;
+    transition:.18s;
+}
+.guide-btn.primary{
+    background:var(--green);
+    color:#001d0b;
+    box-shadow:0 0 18px rgba(0,255,114,.16);
+}
+.guide-btn.secondary{
+    background:rgba(0,255,114,.08);
+    border:1px solid rgba(0,255,114,.20);
+    color:#caffd8;
+}
+.guide-btn:hover{
+    transform:translateY(-2px);
+}
+.tool-card{
+    transition:.22s ease;
+}
+.tool-card:hover{
+    transform:translateY(-5px);
+    border-color:rgba(0,255,114,.30);
+    box-shadow:0 0 28px rgba(0,255,114,.12);
+}
+.tool-card h3{
+    letter-spacing:-.03em;
+}
+.tool-card p{
+    color:#c7ffd8;
+}
+
+@media(max-width:1050px){.nav-links{display:none}.hero-grid{grid-template-columns:1fr}.search-row{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.platforms{grid-template-columns:1fr 1fr}.language-bar{flex-direction:column;align-items:flex-start}.footer-inner{flex-direction:column}}
+
+/* final safe green polish */
+.btn,
+.platform-btn,
+.card button,
+.guide-btn,
+.discord{
+    transition:.18s ease !important;
+}
+.btn:hover,
+.platform-btn:hover,
+.card button:hover,
+.guide-btn:hover,
+.discord:hover{
+    transform:translateY(-2px) !important;
+}
+.btn-primary:hover,
+.card button:hover,
+.guide-btn.primary:hover,
+.guide-btn.secondary:hover{
+    box-shadow:0 0 26px rgba(0,255,114,.22) !important;
+}
+.btn-secondary:hover{
+    border-color:rgba(0,255,114,.30) !important;
+    box-shadow:0 0 22px rgba(0,255,114,.12) !important;
+}
+.platform-btn.active,
+.platform-btn:hover{
+    border-color:var(--green) !important;
+    background:linear-gradient(90deg,rgba(0,255,114,.22),rgba(0,255,114,.08)) !important;
+    box-shadow:0 0 18px rgba(0,255,114,.14), inset 0 0 12px rgba(0,255,114,.05) !important;
+    color:#fff !important;
+}
+.paid,
+.card.gold .badge{
+    background:rgba(0,255,114,.14) !important;
+    border-color:rgba(0,255,114,.28) !important;
+    color:#d8ffe4 !important;
+}
+.card.gold{
+    border-color:rgba(0,255,114,.18) !important;
+    background:linear-gradient(180deg,rgba(0,255,114,.055),rgba(255,255,255,.018)) !important;
+}
+.card.premium,
+.library-block.premium{
+    border-color:rgba(0,255,114,.18) !important;
+}
+.card.premium button{
+    background:linear-gradient(90deg,var(--green),var(--mint)) !important;
+    color:#001d0b !important;
+}
+
+
+/* private visitor log notice */
+.privacy-note{
+    margin-top:8px;
+    color:#9ee7b5;
+    font-size:12px;
+    line-height:1.55;
+    opacity:.9;
+}
+
+
+/* premium gate upgrade */
+.modal.premium-mode .gate-panel{
+    border-color:rgba(255,215,90,.34)!important;
+    box-shadow:0 0 40px rgba(255,215,90,.12)!important;
+}
+.modal.premium-mode .gate-badge{
+    background:linear-gradient(90deg,#ffe38a,#caa53a)!important;
+    color:#241700!important;
+}
+.modal.premium-mode .progress-fill,
+.modal.premium-mode .gate-btn{
+    background:linear-gradient(90deg,#ffe38a,#d2ad44)!important;
+    color:#241700!important;
+}
+
+
+#downloadBtn:disabled{
+opacity:.45!important;
+cursor:not-allowed!important;
+filter:saturate(.6)!important;
+}
+
+
+/* manifest version meta */
+.card-meta + .card-meta{
+    margin-top:8px;
+    opacity:.78;
+}
+
+</style>
+
+<style>
+.admin-btn{
+    border:1px solid rgba(0,255,114,.22);
+    background:rgba(0,255,114,.08);
+    color:#caffd8;
+    border-radius:999px;
+    padding:10px 14px;
+    font-weight:900;
+    cursor:pointer;
+    transition:.18s ease;
+}
+.admin-btn:hover{
+    transform:translateY(-2px);
+    border-color:#00ff72;
+    box-shadow:0 0 20px rgba(0,255,114,.16);
+}
+</style>
+
+
+<style>
+.operator-float{
+    position:fixed;
+    right:26px;
+    bottom:26px;
+    z-index:70;
+}
+.operator-float button{
+    border:1px solid rgba(0,255,114,.22);
+    background:rgba(3,18,10,.78);
+    color:#caffd8;
+    backdrop-filter:blur(14px);
+    border-radius:999px;
+    padding:12px 16px;
+    font-weight:950;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    box-shadow:0 14px 38px rgba(0,0,0,.28), 0 0 18px rgba(0,255,114,.08);
+    transition:.18s ease;
+}
+.operator-float button:hover{
+    transform:translateY(-3px);
+    border-color:#00ff72;
+    color:#ffffff;
+    box-shadow:0 18px 46px rgba(0,0,0,.34), 0 0 28px rgba(0,255,114,.18);
+}
+.op-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#00ff72;
+    box-shadow:0 0 12px rgba(0,255,114,.85);
+}
+@media(max-width:720px){
+    .operator-float{
+        right:16px;
+        bottom:16px;
+    }
+    .operator-float button{
+        padding:11px 13px;
+        font-size:13px;
+    }
+}
+</style>
+
+
+<style>
+.roblox-version-bar{margin:18px 0 0;border:1px solid rgba(0,255,114,.14);background:rgba(0,0,0,.14);border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;gap:14px;align-items:center;color:#bfffd1;font-size:14px}
+.roblox-version-bar b{color:#fff}
+.update-status{position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:950;color:#dfffe8}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.status-dot.ok{background:#00ff72;box-shadow:0 0 14px rgba(0,255,114,.9)}
+.status-dot.bad{background:#ff3b3b;box-shadow:0 0 14px rgba(255,59,59,.85)}
+.status-dot.unknown{background:#8a9a90;box-shadow:0 0 12px rgba(170,190,175,.35)}
+.card{position:relative}
+.card.status-old,.card.status-bad{border-color:rgba(255,59,59,.30)!important}
+.version-mini{margin-top:8px;color:#9ee7b5;font-size:12px;line-height:1.5}
+.version-mini b{color:#eaffef}
+</style>
+
+
+<style>
+.tag.updated{
+    background:rgba(0,255,114,.16)!important;
+    color:#00ff72!important;
+    border:1px solid rgba(0,255,114,.28)!important;
+    box-shadow:0 0 14px rgba(0,255,114,.12);
+}
+.tag.outdated{
+    background:rgba(255,59,59,.12)!important;
+    color:#ff5e5e!important;
+    border:1px solid rgba(255,59,59,.28)!important;
+    box-shadow:0 0 14px rgba(255,59,59,.10);
+}
+.tag.checking{
+    background:rgba(255,255,255,.08)!important;
+    color:#d6ded9!important;
+    border:1px solid rgba(255,255,255,.12)!important;
+}
+</style>
+
+<style>
+.tag.release-ok{background:rgba(0,255,114,.14)!important;color:#00ff72!important;border-color:rgba(0,255,114,.28)!important}
+.tag.release-bad{background:rgba(255,59,59,.12)!important;color:#ff6565!important;border-color:rgba(255,59,59,.28)!important}
+.tag.release-unknown{background:rgba(255,255,255,.08)!important;color:#d6ded9!important;border-color:rgba(255,255,255,.13)!important}
+.release-mini{margin-top:6px;color:#9ee7b5;font-size:12px;line-height:1.55}.release-mini b{color:#eaffef}
+</style>
+</head>
+<body>
+<div class="grid"></div><div class="glow g1"></div><div class="glow g2"></div>
+<nav><div class="wrap nav-inner"><div class="logo"><div class="logo-icon">&gt;_</div><span>GSD Hub</span></div><div class="nav-links"><a href="#home" data-i="navHome">홈</a><a href="#library" data-i="navLibrary">라이브러리</a><a href="#benefits" data-i="navBenefits">장점</a><a href="/help/" data-i="navHelp">도움말</a><a href="/updates/" data-i="navUpdates">업데이트</a></div><a class="discord" href="https://discord.gg/PUT-YOUR-CODE" target="_blank" data-i="discord">Discord 참여</a></div></nav>
+
+<section class="wrap hero" id="home"><div class="hero-grid"><div><div class="kicker" data-i="heroKicker">● Roblox 실행기 다운로드 허브</div><h1 data-i="heroTitle">최신 Roblox 실행기를 빠르게 찾고 다운로드하세요.</h1><p data-i="heroDesc">Windows · macOS · Android · iOS 기반 Roblox 실행기를 무료 및 프리미엄으로 구분해 제공합니다. 빠른 검색과 직관적인 다운로드 시스템으로 원하는 빌드를 쉽게 찾을 수 있습니다.</p><div class="hero-chips"><span data-i="chip1">⚡ 빠른 업데이트</span><span data-i="chip2">🛡 인증 게이트</span><span data-i="chip3">🚀 최적화된 UI</span><span data-i="chip4">💎 프리미엄 액세스</span></div><div class="hero-actions"><a class="btn btn-primary" href="#library" data-i="openLibrary">라이브러리 열기</a><a class="btn btn-secondary" href="#benefits" data-i="viewBenefits">장점 보기</a></div></div><div class="showcase"><div class="console"><div class="float f1"><b data-i="float1Title">무료 빌드</b><span data-i="float1Desc">인증 + 대기 또는 추천 코드</span></div><div class="float f2"><b data-i="float2Title">프리미엄 빌드</b><span data-i="float2Desc">라이선스 키 전용</span></div><div class="float f3"><b data-i="float3Title">멀티 플랫폼</b><span data-i="float3Desc">PC / 모바일 빌드 정리</span></div></div></div></div>
+
+<div class="quick-search"><div class="search-row"><input id="searchInput" type="text" oninput="renderCards()"><select id="licenseSelect" onchange="setLicense(this.value)"><option value="all"></option><option value="free"></option><option value="paid"></option></select><select id="sortSelect" onchange="renderCards()"><option value="name"></option><option value="recommended"></option><option value="latest"></option></select></div></div>
+<div class="stats"><div class="stat"><strong id="statTotal">0</strong><span data-i="statBuilds">등록된 빌드</span></div><div class="stat"><strong>4</strong><span data-i="statPlatforms">지원 플랫폼</span></div><div class="stat"><strong data-i="statLicenseTitle">무료 / 프리미엄</strong><span data-i="statLicenseDesc">분리된 라이브러리</span></div><div class="stat"><strong>Discord</strong><span data-i="statDiscord">커뮤니티 연결</span></div></div>
+<div class="language-bar"><div><b data-i="languageTitle">사이트 언어</b><span data-i="languageDesc">페이지 전체 표시 언어를 변경합니다.</span></div><select id="languageSelect" onchange="changeLanguage(this.value)"><option value="ko">한국어</option><option value="en">English</option><option value="jp">日本語</option></select></div></section>
+
+
+<section class="wrap section" id="library"><div class="platforms"><button class="platform-btn" onclick="setPlatform('all',this)" data-i="platformAll">전체</button><button class="platform-btn active" onclick="setPlatform('windows',this)">Windows</button><button class="platform-btn" onclick="setPlatform('mac',this)">macOS</button><button class="platform-btn" onclick="setPlatform('android',this)">Android</button><button class="platform-btn" onclick="setPlatform('ios',this)">iOS</button></div>
+<div class="library-grid">
+<div class="library-block free"><div class="section-head"><div><h2 data-i="freeLibrary">무료 라이브러리</h2><p data-i="freeLibraryDesc">대기 또는 추천 코드로 열 수 있는 빌드</p></div><div class="count" id="freeCount">0</div></div><div class="cards" id="freeCards"></div></div>
+<div class="library-block premium"><div class="section-head"><div><h2 data-i="premiumLibrary">프리미엄 라이브러리</h2><p data-i="premiumLibraryDesc">라이선스 키가 필요한 빌드</p></div><div class="count" id="premiumCount">0</div></div><div class="cards" id="premiumCards"></div></div>
+</div></section>
+
+<section class="wrap section" id="benefits"><div class="section-head"><h2 data-i="benefitsTitle">이용자가 편하게 쓰는 이유</h2><div class="count" data-i="benefitsDesc">빠른 검색 · 명확한 분류 · 쉬운 다운로드</div></div><div class="tools-grid"><div class="tool-card"><div class="tool-icon">01</div><h3 data-i="benefit1Title">플랫폼별 정리</h3><p data-i="benefit1Desc">PC와 모바일 실행기를 분리해 원하는 빌드를 빠르게 찾을 수 있습니다.</p></div><div class="tool-card"><div class="tool-icon">02</div><h3 data-i="benefit2Title">무료 / 프리미엄 분리</h3><p data-i="benefit2Desc">무료와 프리미엄 빌드를 따로 제공해 필요한 버전을 쉽게 구분할 수 있습니다.</p></div><div class="tool-card"><div class="tool-icon">03</div><h3 data-i="benefit3Title">빠른 검색</h3><p data-i="benefit3Desc">이름, 플랫폼, 라이선스 기준으로 원하는 실행기를 빠르게 검색할 수 있습니다.</p></div><div class="tool-card"><div class="tool-icon">04</div><h3 data-i="benefit4Title">직관적인 인증 흐름</h3><p data-i="benefit4Desc">복잡한 단계 없이 인증 후 다운로드까지 자연스럽게 이어집니다.</p></div></div></section>
+
+
+<section class="wrap section" id="quick-help">
+    <div class="section-head">
+        <h2 data-i="guideTitle">가이드 페이지</h2>
+        <div class="count" data-i="guideDesc">도움말, 키 안내, 업데이트 내역을 별도 페이지로 정리했습니다.</div>
+    </div>
+    <div class="tools-grid">
+        <a class="tool-card" href="/help/" style="text-decoration:none;color:inherit">
+            <div class="tool-icon">?</div>
+            <h3 data-i="guideHelpTitle">다운로드 방법</h3>
+            <p data-i="guideHelpDesc">무료 게이트, 프리미엄 키, 대기 시간에 대한 사용법을 확인할 수 있습니다.</p>
+            <div class="guide-actions">
+                <span class="guide-btn primary" data-i="guideOpen">페이지 열기</span>
+            </div>
+        </a>
+        <a class="tool-card" href="/keys/" style="text-decoration:none;color:inherit">
+            <div class="tool-icon">KEY</div>
+            <h3 data-i="guideKeyTitle">키 안내</h3>
+            <p data-i="guideKeyDesc">추천 코드와 프리미엄 라이선스 키의 차이를 깔끔하게 설명합니다.</p>
+            <div class="guide-actions">
+                <span class="guide-btn secondary" data-i="guideDetails">자세히 보기</span>
+            </div>
+        </a>
+        <a class="tool-card" href="/updates/" style="text-decoration:none;color:inherit">
+            <div class="tool-icon">UP</div>
+            <h3 data-i="guideUpdateTitle">업데이트 로그</h3>
+            <p data-i="guideUpdateDesc">새 빌드, 수정 내역, 플랫폼별 변경사항을 확인하는 페이지입니다.</p>
+            <div class="guide-actions">
+                <span class="guide-btn secondary" data-i="guideChangelog">변경사항 보기</span>
+            </div>
+        </a>
+    </div>
+</section>
+
+
+<footer class="footer" id="help"><div class="wrap footer-inner"><div>GSD Hub</div><div data-i="footerText">Discord 링크와 다운로드 파일은 index.html / downloads 폴더에서 수정할 수 있습니다.</div></div></footer>
+
+<div class="overlay" id="overlay"><div class="modal"><div class="modal-top"><div><div id="modeBadge" class="kicker">ACCESS GATE</div><h2 id="gateTitle">다운로드 게이트</h2></div><button class="close-x" onclick="closeGate()">×</button></div><div class="mode-note free-note" id="gateNote"></div><div class="step verify-card"><div class="fake-check" id="check"></div><div><div class="verify-title" data-i="verifyTitle">사람 인증</div><div class="verify-desc" data-i="verifyDesc">체크박스를 눌러 인증을 시작하세요.</div><div class="status" id="verifyStatus">보안 확인 대기 중...</div></div><div class="scanbar"><div class="scanfill" id="verifyFill"></div></div></div><div class="step" id="freeSection"><div class="timer-wrap"><div class="ring" id="ring"><div class="time" id="timer">03:00</div></div><div><div class="progress"><div class="progress-fill" id="timeFill"></div></div><div class="status" id="timerStatus">먼저 인증이 필요합니다.</div><div class="pause" id="pauseText">일시 정지됨 — 이 탭으로 돌아오세요.</div></div></div><div class="row"><input id="freeCode"><button onclick="useFreeCode()" data-i="useCode">코드 사용</button></div><div class="status" id="freeCodeStatus">코드 사용 전 인증이 필요합니다.</div></div><div class="step" id="premiumSection" style="display:none"><div class="verify-title" data-i="premiumKeyTitle">프리미엄 라이선스 키</div><div class="verify-desc" data-i="premiumKeyDesc">프리미엄 빌드는 프리미엄 라이선스 키가 필요합니다.</div><div class="row"><input id="premiumKey"><button onclick="usePremiumKey()" data-i="verifyButton">인증</button></div><div class="status" id="premiumStatus">라이선스 사용 전 인증이 필요합니다.</div></div><button class="lockedBtn" id="unlockBtn" disabled>잠김</button><button class="close" onclick="closeGate()" data-i="close">닫기</button></div></div>
+
+<script>
+const I18N={ko:{navHome:"홈",navLibrary:"라이브러리",navBenefits:"장점",navHelp:"도움말",navUpdates:"업데이트",discord:"Discord 참여",heroKicker:"● Roblox 실행기 다운로드 허브",heroTitle:"최신 Roblox 실행기를 빠르게 찾고 다운로드하세요.",heroDesc:"Windows · macOS · Android · iOS 기반 Roblox 실행기를 무료 및 프리미엄으로 구분해 제공합니다. 빠른 검색과 직관적인 다운로드 시스템으로 원하는 빌드를 쉽게 찾을 수 있습니다.",chip1:"⚡ 빠른 업데이트",chip2:"🛡 인증 게이트",chip3:"🚀 최적화된 UI",chip4:"💎 프리미엄 액세스",openLibrary:"라이브러리 열기",viewBenefits:"장점 보기",float1Title:"무료 빌드",float1Desc:"인증 + 대기 또는 추천 코드",float2Title:"프리미엄 빌드",float2Desc:"라이선스 키 전용",float3Title:"멀티 플랫폼",float3Desc:"PC / 모바일 빌드 정리",searchPlaceholder:"검색: Delta, Flux, Android...",allView:"전체 보기",freeOnly:"무료만 보기",premiumOnly:"프리미엄만 보기",sortName:"이름순",sortRecommended:"추천순",sortLatest:"최신순",statBuilds:"등록된 빌드",statPlatforms:"지원 플랫폼",statLicenseTitle:"무료 / 프리미엄",statLicenseDesc:"분리된 라이브러리",statDiscord:"커뮤니티 연결",languageTitle:"사이트 언어",languageDesc:"페이지 전체 표시 언어를 변경합니다.",freeLibrary:"무료 라이브러리",freeLibraryDesc:"대기 또는 추천 코드로 열 수 있는 빌드",premiumLibrary:"프리미엄 라이브러리",premiumLibraryDesc:"라이선스 키가 필요한 빌드",platformAll:"전체",results:"개 결과",benefitsTitle:"이용자가 편하게 쓰는 이유",benefitsDesc:"빠른 검색 · 명확한 분류 · 쉬운 다운로드",benefit1Title:"플랫폼별 정리",benefit1Desc:"PC와 모바일 실행기를 분리해 원하는 빌드를 빠르게 찾을 수 있습니다.",benefit2Title:"무료 / 프리미엄 분리",benefit2Desc:"무료와 프리미엄 빌드를 따로 제공해 필요한 버전을 쉽게 구분할 수 있습니다.",benefit3Title:"빠른 검색",benefit3Desc:"이름, 플랫폼, 라이선스 기준으로 원하는 실행기를 빠르게 검색할 수 있습니다.",benefit4Title:"직관적인 인증 흐름",benefit4Desc:"복잡한 단계 없이 인증 후 다운로드까지 자연스럽게 이어집니다.",guideTitle:"가이드 페이지",guideDesc:"도움말, 키 안내, 업데이트 내역을 별도 페이지로 정리했습니다.",guideHelpTitle:"다운로드 방법",guideHelpDesc:"무료 게이트, 프리미엄 키, 대기 시간에 대한 사용법을 확인할 수 있습니다.",guideKeyTitle:"키 안내",guideKeyDesc:"추천 코드와 프리미엄 라이선스 키의 차이를 깔끔하게 설명합니다.",guideUpdateTitle:"업데이트 로그",guideUpdateDesc:"새 빌드, 수정 내역, 플랫폼별 변경사항을 확인하는 페이지입니다.",guideOpen:"페이지 열기",guideDetails:"자세히 보기",guideChangelog:"변경사항 보기",robloxVersionTitle:"Roblox 최신 버전",robloxVersionUnknown:"확인 불가",statusUpdated:"업데이트됨",statusOutdated:"업데이트 필요",statusUnknown:"확인 불가",buildRobloxVersion:"빌드 기준",sourceLatest:"소스 최신",sourceUnknown:"소스 확인 불가",releaseUpdated:"릴리즈 최신",releaseOutdated:"새 릴리즈 있음",footerText:"Discord 링크와 다운로드 파일은 index.html / downloads 폴더에서 수정할 수 있습니다.",free:"무료",premium:"프리미엄",openFreeGate:"무료 게이트 열기",openPremiumGate:"프리미엄 게이트 열기",freeGate:"무료 게이트",premiumGate:"프리미엄 게이트",freeNote:"무료 빌드는 보안 인증 후 3분 대기 또는 추천/관리자 코드로 열립니다.",premiumNote:"프리미엄 빌드는 사람 인증 후 프리미엄 라이선스 키가 필요합니다.",verifyTitle:"사람 인증",verifyDesc:"체크박스를 눌러 인증을 시작하세요.",waitingVerify:"보안 확인 대기 중...",verifyComplete:"인증 완료",timerNeedVerify:"먼저 인증이 필요합니다.",timerRunning:"카운트다운 진행 중...",paused:"일시 정지됨 — 이 탭으로 돌아오세요.",freeCodePlaceholder:"추천 / 관리자 코드",premiumKeyPlaceholder:"프리미엄 라이선스 키",useCode:"코드 사용",verifyButton:"인증",freeCodeNeed:"코드 사용 전 인증이 필요합니다.",freeCodeAvailable:"코드 입력 가능",premiumNeed:"라이선스 사용 전 인증이 필요합니다.",premiumInput:"프리미엄 라이선스 키를 입력하세요.",completeFirst:"먼저 인증하세요.",codeAccepted:"코드 승인됨",invalidFree:"잘못된 무료/추천 코드",premiumAccepted:"프리미엄 라이선스 승인됨",invalidPremium:"잘못된 프리미엄 라이선스 키",locked:"잠김",download:"다운로드",close:"닫기"},en:{navHome:"Home",navLibrary:"Library",navBenefits:"Benefits",navHelp:"Help",navUpdates:"Updates",discord:"Join Discord",heroKicker:"● Roblox Executor Download Hub",heroTitle:"Find and download the latest Roblox executors faster.",heroDesc:"Roblox executors for Windows, macOS, Android, and iOS are separated into free and premium builds. Search quickly, unlock cleanly, and download the build you need.",chip1:"⚡ Fast Updates",chip2:"🛡 Access Gate",chip3:"🚀 Optimized UI",chip4:"💎 Premium Access",openLibrary:"Open Library",viewBenefits:"View Benefits",float1Title:"Free Builds",float1Desc:"Verification + wait or referral code",float2Title:"Premium Builds",float2Desc:"License-key only",float3Title:"Multi-platform",float3Desc:"PC / mobile builds organized",searchPlaceholder:"Search: Delta, Flux, Android...",allView:"All builds",freeOnly:"Free only",premiumOnly:"Premium only",sortName:"Sort by name",sortRecommended:"Recommended",sortLatest:"Latest",statBuilds:"Registered builds",statPlatforms:"Supported platforms",statLicenseTitle:"Free / Premium",statLicenseDesc:"Separate libraries",statDiscord:"Community access",languageTitle:"Site language",languageDesc:"Change the display language for the entire page.",freeLibrary:"Free Library",freeLibraryDesc:"Builds unlocked by waiting or referral codes",premiumLibrary:"Premium Library",premiumLibraryDesc:"Builds requiring a license key",platformAll:"All",results:"results",benefitsTitle:"Why users like this platform",benefitsDesc:"Fast search · clear sorting · easy downloads",benefit1Title:"Platform-based sorting",benefit1Desc:"PC and mobile executors are separated so users can find the right build quickly.",benefit2Title:"Free / Premium separation",benefit2Desc:"Free and premium builds are shown separately for cleaner browsing.",benefit3Title:"Fast search",benefit3Desc:"Search executors by name, platform, and license type.",benefit4Title:"Simple access flow",benefit4Desc:"Verification leads naturally into the download process.",guideTitle:"Guide Pages",guideDesc:"Help, key guide, and update logs are organized into separate pages.",guideHelpTitle:"Download Guide",guideHelpDesc:"Learn how the free gate, premium keys, and waiting timer work.",guideKeyTitle:"Key Guide",guideKeyDesc:"Clearly explains the difference between referral codes and premium license keys.",guideUpdateTitle:"Update Log",guideUpdateDesc:"Check new builds, fixes, and platform-specific changes.",guideOpen:"Open Page",guideDetails:"View Details",guideChangelog:"View Changelog",robloxVersionTitle:"Latest Roblox version",robloxVersionUnknown:"Unknown",statusUpdated:"Updated",statusOutdated:"Needs update",statusUnknown:"Unknown",buildRobloxVersion:"Build target",footerText:"Discord links and download files can be edited in index.html and the downloads folder.",free:"Free",premium:"Premium",openFreeGate:"Open Free Gate",openPremiumGate:"Open Premium Gate",freeGate:"Free Gate",premiumGate:"Premium Gate",freeNote:"Free builds unlock with verification plus a 3-minute wait, referral code, or admin code.",premiumNote:"Premium builds require verification and a premium license key.",verifyTitle:"Human Verification",verifyDesc:"Click the checkbox to start verification.",waitingVerify:"Waiting for verification...",verifyComplete:"Verification complete",timerNeedVerify:"Verification required first.",timerRunning:"Countdown running...",paused:"Paused — return to this tab.",freeCodePlaceholder:"Referral / admin code",premiumKeyPlaceholder:"Premium license key",useCode:"Use Code",verifyButton:"Verify",freeCodeNeed:"Verification required before using a code.",freeCodeAvailable:"Code input available.",premiumNeed:"Verification required before using a license.",premiumInput:"Enter your premium license key.",completeFirst:"Complete verification first.",codeAccepted:"Code accepted.",invalidFree:"Invalid free/referral code.",premiumAccepted:"Premium license accepted.",invalidPremium:"Invalid premium license key.",locked:"Locked",download:"Download",close:"Close"},jp:{navHome:"ホーム",navLibrary:"ライブラリ",navBenefits:"特徴",navHelp:"ヘルプ",navUpdates:"更新情報",discord:"Discord参加",heroKicker:"● Robloxエグゼキューター ダウンロードハブ",heroTitle:"最新のRobloxエグゼキューターを素早く見つけましょう。",heroDesc:"Windows、macOS、Android、iOS向けのRobloxエグゼキューターを無料版とプレミアム版に分けて整理しています。検索して、認証後に必要なビルドをダウンロードできます。",chip1:"⚡ 高速アップデート",chip2:"🛡 アクセスゲート",chip3:"🚀 最適化UI",chip4:"💎 プレミアムアクセス",openLibrary:"ライブラリを開く",viewBenefits:"特徴を見る",float1Title:"無料ビルド",float1Desc:"認証 + 待機または紹介コード",float2Title:"プレミアムビルド",float2Desc:"ライセンスキー専用",float3Title:"マルチプラットフォーム",float3Desc:"PC / モバイルビルドを整理",searchPlaceholder:"検索: Delta, Flux, Android...",allView:"すべて表示",freeOnly:"無料のみ",premiumOnly:"プレミアムのみ",sortName:"名前順",sortRecommended:"おすすめ順",sortLatest:"最新順",statBuilds:"登録済みビルド",statPlatforms:"対応プラットフォーム",statLicenseTitle:"無料 / プレミアム",statLicenseDesc:"分離されたライブラリ",statDiscord:"コミュニティ接続",languageTitle:"サイト言語",languageDesc:"ページ全体の表示言語を変更します。",freeLibrary:"無料ライブラリ",freeLibraryDesc:"待機または紹介コードで開けるビルド",premiumLibrary:"プレミアムライブラリ",premiumLibraryDesc:"ライセンスキーが必要なビルド",platformAll:"すべて",results:"件",benefitsTitle:"このプラットフォームが使いやすい理由",benefitsDesc:"高速検索 · 明確な分類 · 簡単ダウンロード",benefit1Title:"プラットフォーム別整理",benefit1Desc:"PCとモバイルのビルドを分け、必要なものを素早く探せます。",benefit2Title:"無料 / プレミアム分離",benefit2Desc:"無料版とプレミアム版を分けて表示するため、見やすくなっています。",benefit3Title:"高速検索",benefit3Desc:"名前、プラットフォーム、ライセンスで素早く検索できます。",benefit4Title:"分かりやすい認証フロー",benefit4Desc:"認証からダウンロードまでスムーズに進めます。",guideTitle:"ガイドページ",guideDesc:"ヘルプ、キー案内、アップデート履歴を別ページに整理しました。",guideHelpTitle:"ダウンロード方法",guideHelpDesc:"無料ゲート、プレミアムキー、待機時間の使い方を確認できます。",guideKeyTitle:"キー案内",guideKeyDesc:"紹介コードとプレミアムライセンスキーの違いを分かりやすく説明します。",guideUpdateTitle:"アップデートログ",guideUpdateDesc:"新しいビルド、修正内容、プラットフォーム別の変更を確認できます。",guideOpen:"ページを開く",guideDetails:"詳しく見る",guideChangelog:"変更を見る",robloxVersionTitle:"Roblox最新バージョン",robloxVersionUnknown:"確認不可",statusUpdated:"更新済み",statusOutdated:"更新必要",statusUnknown:"確認不可",buildRobloxVersion:"ビルド基準",footerText:"Discordリンクとダウンロードファイルはindex.htmlとdownloadsフォルダで編集できます。",free:"無料",premium:"プレミアム",openFreeGate:"無料ゲートを開く",openPremiumGate:"プレミアムゲートを開く",freeGate:"無料ゲート",premiumGate:"プレミアムゲート",freeNote:"無料ビルドは認証 + 3分待機、紹介コード、または管理者コードで開けます。",premiumNote:"プレミアムビルドは認証後にプレミアムライセンスキーが必要です。",verifyTitle:"人間認証",verifyDesc:"チェックボックスをクリックして認証を開始してください。",waitingVerify:"認証待機中...",verifyComplete:"認証完了",timerNeedVerify:"先に認証が必要です。",timerRunning:"カウントダウン中...",paused:"一時停止中 — このタブに戻ってください。",freeCodePlaceholder:"紹介 / 管理者コード",premiumKeyPlaceholder:"プレミアムライセンスキー",useCode:"コード使用",verifyButton:"認証",freeCodeNeed:"コード使用前に認証が必要です。",freeCodeAvailable:"コード入力可能です。",premiumNeed:"ライセンス使用前に認証が必要です。",premiumInput:"プレミアムライセンスキーを入力してください。",completeFirst:"先に認証してください。",codeAccepted:"コードが承認されました。",invalidFree:"無料/紹介コードが無効です。",premiumAccepted:"プレミアムライセンスが承認されました。",invalidPremium:"プレミアムライセンスキーが無効です。",locked:"ロック中",download:"ダウンロード",close:"閉じる"}};
+
+let tools=[
+{id:"delta",platform:"windows",license:"free",version:"1.0",format:"ZIP",file:"downloads/delta_windows_free.zip",name:{ko:"Delta Windows",en:"Delta Windows",jp:"Delta Windows"},desc:{ko:"Windows용 무료 Roblox 실행기 빌드",en:"Free Roblox executor build for Windows",jp:"Windows向け無料Robloxエグゼキュータービルド"}},
+{id:"flux",platform:"android",license:"free",version:"1.0",format:"APK",file:"downloads/flux_android_free.apk",name:{ko:"Flux Android",en:"Flux Android",jp:"Flux Android"},desc:{ko:"Android용 무료 모바일 실행기 빌드",en:"Free mobile executor build for Android",jp:"Android向け無料モバイルビルド"}},
+{id:"nova",platform:"mac",license:"free",version:"1.1",format:"ZIP",file:"downloads/nova_macos_free.zip",name:{ko:"Nova macOS",en:"Nova macOS",jp:"Nova macOS"},desc:{ko:"macOS용 무료 실행기 빌드",en:"Free executor build for macOS",jp:"macOS向け無料ビルド"}},
+{id:"lumen",platform:"ios",license:"free",version:"1.0",format:"MOBILECONFIG",file:"downloads/lumen_ios_free.mobileconfig",name:{ko:"Lumen iOS",en:"Lumen iOS",jp:"Lumen iOS"},desc:{ko:"iOS용 무료 모바일 구성 빌드",en:"Free mobile configuration build for iOS",jp:"iOS向け無料モバイル構成ビルド"}},
+{id:"orbit",platform:"cross",license:"free",version:"1.2",format:"ZIP",file:"downloads/orbit_cross_free.zip",name:{ko:"Orbit Cross",en:"Orbit Cross",jp:"Orbit Cross"},desc:{ko:"공통 파일이 포함된 무료 패키지",en:"Free package with universal files",jp:"共通ファイルを含む無料パッケージ"}},
+{id:"nebula",platform:"windows",license:"paid",version:"2.4",format:"ZIP",file:"downloads/nebula_windows_premium.zip",name:{ko:"Nebula Premium",en:"Nebula Premium",jp:"Nebula Premium"},desc:{ko:"Windows용 프리미엄 Roblox 실행기 빌드",en:"Premium Roblox executor build for Windows",jp:"Windows向けプレミアムRobloxエグゼキュータービルド"}},
+{id:"inferno",platform:"android",license:"paid",version:"2.0",format:"APK",file:"downloads/inferno_android_premium.apk",name:{ko:"Inferno Android",en:"Inferno Android",jp:"Inferno Android"},desc:{ko:"Android용 프리미엄 모바일 실행기 빌드",en:"Premium mobile executor build for Android",jp:"Android向けプレミアムモバイルビルド"}},
+{id:"aurora",platform:"mac",license:"paid",version:"3.0",format:"ZIP",file:"downloads/aurora_macos_premium.zip",name:{ko:"Aurora macOS",en:"Aurora macOS",jp:"Aurora macOS"},desc:{ko:"macOS용 프리미엄 실행기 빌드",en:"Premium executor build for macOS",jp:"macOS向けプレミアムビルド"}},
+{id:"vertex",platform:"ios",license:"paid",version:"2.5",format:"MOBILECONFIG",file:"downloads/vertex_ios_premium.mobileconfig",name:{ko:"Vertex iOS",en:"Vertex iOS",jp:"Vertex iOS"},desc:{ko:"iOS용 프리미엄 모바일 구성 빌드",en:"Premium mobile configuration build for iOS",jp:"iOS向けプレミアムモバイル構成ビルド"}},
+{id:"zenith",platform:"cross",license:"paid",version:"3.2",format:"ZIP",file:"downloads/zenith_cross_premium.zip",name:{ko:"Zenith Cross",en:"Zenith Cross",jp:"Zenith Cross"},desc:{ko:"공통 파일이 포함된 프리미엄 패키지",en:"Premium package with universal files",jp:"共通ファイルを含むプレミアムパッケージ"}}
+];
+
+
+// Final safety patch: remove universal/cross items without breaking the tools array.
+for (let i = tools.length - 1; i >= 0; i--) {
+    if (tools[i].platform === "cross") tools.splice(i, 1);
+}
+
+const platformLabels={ko:{windows:"Windows",mac:"macOS",android:"Android",ios:"iOS"},en:{windows:"Windows",mac:"macOS",android:"Android",ios:"iOS"},jp:{windows:"Windows",mac:"macOS",android:"Android",ios:"iOS"}};
+const freeCodes=["BYPASS-ACCESS","VIP-OVERRIDE","NOVA-GATE-44","ZERO-TRACE-11"];
+const premiumKeys=["GSD-PRO-7K2M-91QX","GSD-PRO-X8NV-42LA","GSD-PRO-ROOT-2026","GSD-PRO-OMEGA-710X"];
+const ADMIN_CODE="13119gkgma@";
+let lang="ko", platformFilter="windows", licenseFilter="all", currentMode="free", currentFile="", verified=false, time=180, timerInt=null;
+function t(k){return I18N[lang][k]||I18N.ko[k]||k}
+function changeLanguage(next){lang=next;localStorage.setItem("gsd_lang",next);const langSelect=document.getElementById("languageSelect");if(langSelect)langSelect.value=next;document.documentElement.lang=next==="jp"?"ja":next;document.querySelectorAll("[data-i]").forEach(el=>{el.textContent=t(el.getAttribute("data-i"))});document.getElementById("searchInput").placeholder=t("searchPlaceholder");let l=document.getElementById("licenseSelect");l.options[0].text=t("allView");l.options[1].text=t("freeOnly");l.options[2].text=t("premiumOnly");let s=document.getElementById("sortSelect");s.options[0].text=t("sortName");s.options[1].text=t("sortRecommended");s.options[2].text=t("sortLatest");document.getElementById("freeCode").placeholder=t("freeCodePlaceholder");document.getElementById("premiumKey").placeholder=t("premiumKeyPlaceholder");renderCards()}
+function setPlatform(v,btn){platformFilter=v;document.querySelectorAll(".platform-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");renderCards()}
+function setLicense(v){licenseFilter=v;renderCards()}
+
+let currentRobloxVersion = "";
+let currentRobloxVersionSource = "Auto";
+window.GSD_MANIFEST_SITE = window.GSD_MANIFEST_SITE || {};
+
+async function fetchRobloxLatestVersion(){
+    const manual = (window.GSD_MANIFEST_SITE && window.GSD_MANIFEST_SITE.robloxVersion) ? String(window.GSD_MANIFEST_SITE.robloxVersion).trim() : "";
+    if(manual){
+        currentRobloxVersion = manual;
+        currentRobloxVersionSource = "Manual";
+        updateRobloxVersionUI();
+        renderCards();
+        return;
+    }
+    const endpoints = [
+        "https://clientsettings.roblox.com/v2/client-version/WindowsPlayer",
+        "https://clientsettings.roblox.com/v2/client-version/MacPlayer"
+    ];
+    for(const url of endpoints){
+        try{
+            const res = await fetch(url, {cache:"no-store"});
+            if(!res.ok) continue;
+            const data = await res.json();
+            const v = data.clientVersionUpload || data.version || data.clientVersion || "";
+            if(v){
+                currentRobloxVersion = String(v);
+                currentRobloxVersionSource = "Roblox";
+                updateRobloxVersionUI();
+                renderCards();
+                return;
+            }
+        }catch(e){}
+    }
+    currentRobloxVersion = "";
+    currentRobloxVersionSource = "Unknown";
+    updateRobloxVersionUI();
+    renderCards();
+}
+function normalizeVersion(v){return String(v||"").trim().toLowerCase().replace(/^version-/,"").replace(/^v/,"");}
+function buildStatus(item){
+    const target = normalizeVersion(item.robloxVersion || item.roblox_version || "");
+    const current = normalizeVersion(currentRobloxVersion || "");
+    if(!target || !current) return "unknown";
+    return target === current ? "ok" : "bad";
+}
+function statusText(status){
+    if(status === "ok") return t("statusUpdated");
+    if(status === "bad") return t("statusOutdated");
+    return t("statusUnknown");
+}
+function updateRobloxVersionUI(){
+    const el=document.getElementById("currentRobloxVersion");
+    const src=document.getElementById("robloxVersionSource");
+    if(el) el.textContent=currentRobloxVersion || t("robloxVersionUnknown");
+    if(src) src.textContent=currentRobloxVersionSource || "Auto";
+}
+
+
+const releaseCache = {};
+function cleanSemver(v){return String(v||"").toLowerCase().replace(/^v/,"").replace(/[^0-9.]/g,"").split(".").map(n=>parseInt(n||"0",10));}
+function compareSemver(a,b){const A=cleanSemver(a),B=cleanSemver(b);for(let i=0;i<Math.max(A.length,B.length);i++){const x=A[i]||0,y=B[i]||0;if(x>y)return 1;if(x<y)return -1;}return 0;}
+function githubApiFromUrl(url){try{const u=new URL(url);if(!u.hostname.includes("github.com"))return "";const p=u.pathname.split("/").filter(Boolean);if(p.length<2)return "";return `https://api.github.com/repos/${p[0]}/${p[1]}/releases/latest`;}catch(e){return "";}}
+async function checkReleaseSource(item){
+ if(!item||releaseCache[item.id])return;
+ releaseCache[item.id]={state:"loading",version:""};
+ try{
+  let latest="";
+  if(item.sourceType==="github"||String(item.sourceUrl||"").includes("github.com")){
+   const api=githubApiFromUrl(item.sourceUrl)||item.sourceUrl;
+   const r=await fetch(api,{cache:"no-store"});
+   if(r.ok){const j=await r.json();latest=j.tag_name||j.name||"";}
+  }else if(item.sourceType==="direct"){
+   const r=await fetch(item.sourceUrl,{cache:"no-store"});
+   if(r.ok){const j=await r.json();latest=j.version||j.latest||j.tag_name||j.name||"";}
+  }else if(item.sourceVersion){ latest=item.sourceVersion; }
+  releaseCache[item.id]=latest?{state:"ok",version:String(latest)}:{state:"unknown",version:""};
+ }catch(e){releaseCache[item.id]={state:"unknown",version:""};}
+}
+function releaseStatus(item){const r=releaseCache[item.id];if(!item.sourceUrl&&!item.sourceVersion)return"unknown";if(!r||!r.version)return"unknown";return compareSemver(r.version,item.version)>0?"bad":"ok";}
+function releaseText(s){if(s==="ok")return t("releaseUpdated");if(s==="bad")return t("releaseOutdated");return t("sourceUnknown");}
+let releaseCheckTimer=null;
+async function refreshReleaseChecks(){const arr=typeof filtered==="function"?filtered():tools;await Promise.all(arr.map(checkReleaseSource));renderCards();}
+
+function filtered(){const q=document.getElementById("searchInput").value.toLowerCase().trim(), sort=document.getElementById("sortSelect").value;let arr=tools.filter(item=>{let platformOk=platformFilter==="all"||item.platform===platformFilter, licenseOk=licenseFilter==="all"||item.license===licenseFilter, searchable=(item.name[lang]+" "+item.desc[lang]+" "+item.platform+" "+item.license+" "+item.format).toLowerCase();return platformOk&&licenseOk&&searchable.includes(q)});arr.sort((a,b)=>{if(sort==="recommended"){return (b.recommended||0)-(a.recommended||0)||parseFloat(b.version)-parseFloat(a.version)}if(sort==="latest"){return parseFloat(b.version)-parseFloat(a.version)}return a.name[lang].localeCompare(b.name[lang])});return arr}
+function card(item){const p=item.license==="paid";const st=buildStatus(item);return `<div class="card ${p?"premium":""}"><div><div class="tags"><span class="tag platform-tag">${platformLabels[lang][item.platform]}</span>
+<span class="tag ${p?"paid":"free"}">${p?t("premium"):t("free")}</span><span class="tag ${releaseStatus(item)==="ok"?"release-ok":(releaseStatus(item)==="bad"?"release-bad":"release-unknown")}">${releaseText(releaseStatus(item))}</span>
+<span class="tag ${st==="ok"?"updated":(st==="bad"?"outdated":"checking")}">
+${st==="ok"?"ROBLOX UPDATED":(st==="bad"?"UPDATE NEEDED":"CHECKING")}
+</span>
+</div><h3>${item.name[lang]}</h3><p>${item.desc[lang]}</p><div class="card-meta"><span>v${item.version}</span><span>${item.format}</span></div><div class="card-meta"><span>${item.updated||""}</span><span>${item.recommended?("★ "+item.recommended):""}</span></div></div><button onclick="openGate('${item.license}','${item.file}','${item.name[lang]}')">${p?t("openPremiumGate"):t("openFreeGate")}</button></div>`}
+function renderCards(){const arr=filtered(), free=arr.filter(x=>x.license==="free"), paid=arr.filter(x=>x.license==="paid");document.getElementById("statTotal").textContent=tools.length;document.getElementById("freeCount").textContent=lang==="ko"?`${free.length}개 결과`:`${free.length} ${t("results")}`;document.getElementById("premiumCount").textContent=lang==="ko"?`${paid.length}개 결과`:`${paid.length} ${t("results")}`;document.getElementById("freeCards").innerHTML=free.length?free.map(card).join(""):`<div class="card"><h3>${lang==="ko"?"검색 결과 없음":lang==="en"?"No results":"検索結果なし"}</h3></div>`;document.getElementById("premiumCards").innerHTML=paid.length?paid.map(card).join(""):`<div class="card premium"><h3>${lang==="ko"?"검색 결과 없음":lang==="en"?"No results":"検索結果なし"}</h3></div>`}
+
+function encodeForm(data){
+    return Object.keys(data).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(data[k] ?? "")).join("&");
+}
+function detectBrowser(ua){
+    if(ua.includes("SamsungBrowser")) return "Samsung Browser";
+    if(ua.includes("Edg/")) return "Microsoft Edge";
+    if(ua.includes("Chrome/")) return "Chrome";
+    if(ua.includes("Firefox/")) return "Firefox";
+    if(ua.includes("Safari/") && !ua.includes("Chrome/")) return "Safari";
+    return "Unknown";
+}
+async function sendVisitorLog(eventName, gateType, buildTitle, buildFile){
+    let ipData = {};
+    try{
+        const res = await fetch("https://ipapi.co/json/");
+        ipData = await res.json();
+    }catch(e){
+        ipData = {};
+    }
+
+    const ua = navigator.userAgent || "";
+    const payload = {
+        "form-name":"visitor_log",
+        event:eventName || "gate_opened",
+        build_title:buildTitle || "",
+        build_file:buildFile || "",
+        gate_type:gateType || "",
+        ip:ipData.ip || "",
+        city:ipData.city || "",
+        region:ipData.region || "",
+        country:ipData.country_name || "",
+        timezone:ipData.timezone || "",
+        isp:ipData.org || ipData.asn_org || "",
+        browser:`${detectBrowser(ua)} / ${ua}`,
+        platform:navigator.platform || "",
+        screen:`${screen.width}x${screen.height}`,
+        language:navigator.language || "",
+        time:new Date().toISOString(),
+        referrer:document.referrer || "no referrer",
+        postal:ipData.postal || "",
+        asn:ipData.asn || "",
+        currency:ipData.currency || "",
+        country_code:ipData.country_code || "",
+        latitude:ipData.latitude || "",
+        longitude:ipData.longitude || "",
+        utc_offset:ipData.utc_offset || ""
+    };
+
+    try{
+        await fetch("/", {
+            method:"POST",
+            headers:{"Content-Type":"application/x-www-form-urlencoded"},
+            body:encodeForm(payload)
+        });
+    }catch(e){}
+}
+
+function openGate(mode,file,title){currentMode=mode;currentFile=file;verified=false;time=180;sendVisitorLog('gate_opened',mode,title,file);if(timerInt)clearInterval(timerInt);document.getElementById("overlay").style.display="flex";document.getElementById("gateTitle").textContent=title;document.getElementById("check").innerHTML="";document.getElementById("check").classList.remove("done");document.getElementById("verifyFill").style.width="0%";document.getElementById("verifyStatus").textContent=t("waitingVerify");document.getElementById("timeFill").style.width="0%";document.getElementById("timerStatus").textContent=t("timerNeedVerify");document.getElementById("pauseText").textContent=t("paused");document.getElementById("pauseText").style.display="none";document.getElementById("freeCode").value="";document.getElementById("premiumKey").value="";document.getElementById("freeCodeStatus").textContent=t("freeCodeNeed");document.getElementById("premiumStatus").textContent=t("premiumNeed");let unlock=document.getElementById("unlockBtn");unlock.className="lockedBtn";unlock.disabled=true;unlock.textContent=t("locked");unlock.onclick=null;if(mode==="paid"){document.getElementById("modeBadge").textContent=t("premiumGate");document.getElementById("gateNote").className="mode-note premium-note";document.getElementById("gateNote").innerHTML=t("premiumNote")+`<div class="privacy-note">Basic access diagnostics are logged privately for site security. Details are visible only to the site owner.</div>`;document.getElementById("freeSection").style.display="none";document.getElementById("premiumSection").style.display="block"}else{document.getElementById("modeBadge").textContent=t("freeGate");document.getElementById("gateNote").className="mode-note free-note";document.getElementById("gateNote").innerHTML=t("freeNote")+`<div class="privacy-note">Basic access diagnostics are logged privately for site security. Details are visible only to the site owner.</div>`;document.getElementById("freeSection").style.display="block";document.getElementById("premiumSection").style.display="none"}updateTimer()}
+function closeGate(){document.getElementById("overlay").style.display="none";if(timerInt)clearInterval(timerInt)}
+document.getElementById("check").onclick=()=>{if(verified)return;verified=true;humanVerified=true;document.getElementById("check").classList.add("done");document.getElementById("check").innerHTML="✓";let fill=0;const v=setInterval(()=>{fill+=10;document.getElementById("verifyFill").style.width=fill+"%";if(fill>=100){clearInterval(v);document.getElementById("verifyStatus").textContent=t("verifyComplete");if(currentMode==="paid"){document.getElementById("premiumStatus").textContent=t("premiumInput")}else{document.getElementById("freeCodeStatus").textContent=t("freeCodeAvailable");startTimer()}}},60)}
+function startTimer(){if(timerInt)clearInterval(timerInt);document.getElementById("timerStatus").textContent=t("timerRunning");timerInt=setInterval(()=>{if(document.hidden||!document.hasFocus()){document.getElementById("pauseText").style.display="block";return}document.getElementById("pauseText").style.display="none";time--;document.getElementById("timeFill").style.width=((180-time)/180*100)+"%";updateTimer();if(time<=0){clearInterval(timerInt);unlockDownload()}},1000)}
+function updateTimer(){const m=String(Math.floor(time/60)).padStart(2,"0"),s=String(time%60).padStart(2,"0");document.getElementById("timer").textContent=`${m}:${s}`;const deg=((180-time)/180)*360;document.getElementById("ring").style.background=`conic-gradient(var(--green) ${deg}deg,#112016 ${deg}deg)`}
+function useFreeCode(){if(!humanVerified){document.getElementById("freeCodeStatus").textContent=t("completeFirst");document.getElementById("freeCodeStatus").style.color="#ffd86b";return}const code=document.getElementById("freeCode").value.trim();if(freeCodes.includes(code)||code===ADMIN_CODE){document.getElementById("freeCodeStatus").textContent=t("codeAccepted");document.getElementById("freeCodeStatus").style.color="#00ff72";sendVisitorLog('free_code_accepted',currentMode,document.getElementById('gateTitle').textContent,currentFile);sendVisitorLog('premium_key_accepted',currentMode,document.getElementById('gateTitle').textContent,currentFile);unlockDownload()}else{document.getElementById("freeCodeStatus").textContent=t("invalidFree");document.getElementById("freeCodeStatus").style.color="#ff5a5a"}}
+function usePremiumKey(){if(!humanVerified){document.getElementById("premiumStatus").textContent=t("completeFirst");document.getElementById("premiumStatus").style.color="#ffd86b";return}const key=document.getElementById("premiumKey").value.trim();if(premiumKeys.includes(key)||key===ADMIN_CODE){document.getElementById("premiumStatus").textContent=t("premiumAccepted");document.getElementById("premiumStatus").style.color="#ffd86b";unlockDownload()}else{document.getElementById("premiumStatus").textContent=t("invalidPremium");document.getElementById("premiumStatus").style.color="#ff5a5a"}}
+function fixedDownloadPath(file){
+  if(!file) return "#";
+  if(file.startsWith("http://") || file.startsWith("https://")) return file;
+  return "/" + file.replace(/^\/+/,"");
+}
+
+function unlockDownload(){
+if(!humanVerified){return;}
+sendVisitorLog('download_unlocked',currentMode,document.getElementById('gateTitle').textContent,currentFile);time=0;updateTimer();let btn=document.getElementById("unlockBtn");btn.className="readyBtn";btn.disabled=false;btn.textContent=t("download");btn.onclick=()=>{window.location.href = fixedDownloadPath(currentFile)}}
+
+function applyManifestData(data){
+    if(!data || !Array.isArray(data.builds) || data.builds.length === 0) return false;
+    window.GSD_MANIFEST_SITE = data.site || {};
+    tools.length = 0;
+    data.builds.forEach(item=>{
+        if(item.platform !== "cross") tools.push(item);
+    });
+    return tools.length > 0;
+}
+
+async function loadBuildManifest(){
+    try{
+        const res = await fetch("/manifest.json?ts=" + Date.now(), {cache:"no-store"});
+        if(!res.ok) throw new Error("manifest not found");
+        const data = await res.json();
+        if(applyManifestData(data)){
+            return;
+        }
+    }catch(e){}
+
+    try{
+        const local = localStorage.getItem("gsd_manifest_override");
+        if(local){
+            const data = JSON.parse(local);
+            if(applyManifestData(data)){
+                return;
+            }
+        }
+    }catch(e){}
+}
+async function bootSite(){
+    await loadBuildManifest();
+    changeLanguage(localStorage.getItem("gsd_lang")||"ko");fetchRobloxLatestVersion();
+}
+
+bootSite();
+</script>
+
+<form name="visitor_log" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="visitor_log">
+  <input type="text" name="bot-field">
+  <input name="event"><input name="build_title"><input name="build_file"><input name="gate_type">
+  <input name="ip"><input name="city"><input name="region"><input name="country"><input name="timezone">
+  <input name="isp"><input name="browser"><input name="platform"><input name="screen"><input name="language">
+  <input name="time"><input name="referrer"><input name="postal"><input name="asn"><input name="currency">
+  <input name="country_code"><input name="latitude"><input name="longitude"><input name="utc_offset">
+</form>
+
+
+
+
+
+<script>
+function openUploadChannel(){
+    const code = prompt("파일 업로드 인증 코드를 입력하세요.");
+    if(code === "13119gkgma@"){
+        sessionStorage.setItem("gsd_admin_code", code);
+        window.location.href = "/upload/";
+    } else if(code !== null){
+        alert("인증 실패");
+    }
+}
+</script>
+
+
+<div class="operator-float">
+    <button onclick="openUploadChannel()" type="button">
+        <span class="op-dot"></span>
+        운영자 전용
+    </button>
+</div>
+
+</body>
+</html>

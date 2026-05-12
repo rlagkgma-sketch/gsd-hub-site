@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>GSD Hub</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#020604;--panel:#07130b;--line:#12643a;--green:#00ff72;--mint:#9cffc7;
+  --gold:#ffd86b;--text:#f4fff7;--muted:#a8e9bb;--soft:#0c2415
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(0,255,114,.18),transparent 26%),
+    radial-gradient(circle at 85% 18%,rgba(255,216,107,.08),transparent 24%),
+    linear-gradient(135deg,#010201,#06130a 45%,#020403)
+}
+.grid{position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,255,114,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,114,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.wrap{width:min(1180px,94vw);margin:auto;position:relative}
+nav{position:sticky;top:0;z-index:20;background:rgba(2,6,4,.78);backdrop-filter:blur(18px);border-bottom:1px solid rgba(0,255,114,.14)}
+.nav-inner{height:76px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:950;color:#fff;text-decoration:none}
+.logo-icon{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--green),var(--mint));color:#001d0b;display:grid;place-items:center;font-family:Consolas,monospace;box-shadow:0 0 24px rgba(0,255,114,.38)}
+.nav-links{display:flex;gap:22px}.nav-links a{color:#caffd8;text-decoration:none;opacity:.86;font-weight:800}.nav-links a:hover{opacity:1;color:var(--green)}
+.lang-mini select{background:#06120a;color:white;border:1px solid rgba(0,255,114,.25);border-radius:12px;padding:10px 12px;font-weight:900;outline:none;box-shadow:0 0 16px rgba(0,255,114,.08)}
+.hero{
+  padding:86px 0 56px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  border-bottom:1px solid rgba(0,255,114,.10)
+}
+.kicker{display:inline-flex;border:1px solid rgba(0,255,114,.28);background:rgba(0,255,114,.08);color:#c9ffda;padding:8px 13px;border-radius:999px;font-size:13px;font-weight:900}
+h1{
+  font-size:clamp(42px,5.2vw,72px);
+  line-height:1.08;
+  letter-spacing:-.055em;
+  margin:22px 0 16px;
+  background:linear-gradient(90deg,#fff,#d8ffe4,#8cffbd);
+  -webkit-background-clip:text;
+  color:transparent;
+  text-wrap:balance;
+}
+.hero p{color:var(--muted);line-height:1.9;font-size:18px;max-width:880px;text-align:center;margin:0}
+.btn{display:inline-flex;margin-top:24px;padding:15px 18px;border-radius:16px;background:var(--green);color:#001d0b;font-weight:950;text-decoration:none;box-shadow:0 0 22px rgba(0,255,114,.16);transition:.18s}.btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(0,255,114,.24)}
+.panel{
+  border:1px solid rgba(0,255,114,.14);
+  border-radius:30px;
+  padding:34px;
+  background:linear-gradient(180deg,rgba(0,255,114,.055),rgba(5,14,8,.50));
+  margin:42px auto 40px;
+  max-width:980px;
+  text-align:center;
+}
+.panel h2{
+  font-size:40px;
+  margin:0 0 14px;
+  letter-spacing:-.035em;
+  background:linear-gradient(90deg,#fff,#caffd8,#8cffbd);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.panel p{max-width:820px;margin:0 auto;color:#baf7ca;line-height:1.9;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,320px));justify-content:center;gap:22px;margin:40px auto 90px}
+.card{
+  backdrop-filter:blur(10px);
+  transition:.25s ease;
+  border:1px solid rgba(0,255,114,.16);
+  border-radius:26px;
+  padding:24px;
+  background:linear-gradient(180deg,rgba(0,255,114,.07),rgba(255,255,255,.018));
+  box-shadow:inset 0 0 28px rgba(0,255,114,.025);
+  min-height:230px
+}
+.card.gold{border-color:rgba(255,216,107,.22);background:linear-gradient(180deg,rgba(255,216,107,.08),rgba(255,255,255,.018))}
+.card:hover{transform:translateY(-6px);border-color:rgba(0,255,114,.28);box-shadow:0 0 28px rgba(0,255,114,.12)}
+.badge{display:inline-flex;padding:7px 11px;border-radius:999px;background:rgba(0,255,114,.12);border:1px solid rgba(0,255,114,.22);color:#caffd8;font-size:12px;font-weight:950;margin-bottom:14px}
+.card.gold .badge{background:rgba(255,216,107,.14);border-color:rgba(255,216,107,.28);color:#ffe8a3}
+.card h3{margin:0 0 12px;font-size:27px;letter-spacing:-.03em}.card p{margin:0;color:#c6ffd7;line-height:1.8;font-size:16px}
+.footer{border-top:1px solid rgba(0,255,114,.13);padding:34px 0;color:#7dc991}
+@media(max-width:800px){.nav-links{display:none}.hero{padding-top:64px}.panel{padding:24px}.card h3{font-size:24px}.lang-mini{margin-left:auto}}
+
+/* green-only final patch */
+.card.gold{
+    border-color:rgba(0,255,114,.18) !important;
+    background:linear-gradient(180deg,rgba(0,255,114,.055),rgba(255,255,255,.018)) !important;
+}
+.card.gold .badge{
+    background:rgba(0,255,114,.14) !important;
+    border-color:rgba(0,255,114,.28) !important;
+    color:#d8ffe4 !important;
+}
+.btn,
+.card{
+    transition:.22s ease !important;
+}
+.btn:hover{
+    transform:translateY(-2px) !important;
+    box-shadow:0 0 28px rgba(0,255,114,.24) !important;
+}
+.card:hover{
+    transform:translateY(-6px) !important;
+    border-color:rgba(0,255,114,.28) !important;
+    box-shadow:0 0 28px rgba(0,255,114,.12) !important;
+}
+
+</style>
+</head>
+<body><div class="grid"></div>
+<nav><div class="wrap nav-inner"><a class="logo" href="/"><div class="logo-icon">&gt;_</div>GSD Hub</a><div class="nav-links"><a href="/" data-nav="home">홈</a><a href="/help/" data-nav="help">도움말</a><a href="/keys/" data-nav="keys">키 안내</a><a href="/updates/" data-nav="updates">업데이트</a></div><div class="lang-mini"><select id="langSelect" onchange="setPageLang(this.value)"><option value="ko">한국어</option><option value="en">English</option><option value="jp">日本語</option></select></div></div></nav>
+<main class="wrap hero"><div class="kicker" id="kicker"></div><h1 id="title"></h1><p id="desc"></p><a class="btn" href="/" id="backBtn"></a></main>
+<section class="wrap panel"><h2 id="panelTitle"></h2><p id="panelText"></p></section>
+<section class="wrap cards" id="cards"></section>
+<footer class="footer"><div class="wrap" id="footerText"></div></footer>
+<script>
+const PAGE={"ko": {"title": "키 시스템 안내", "kicker": "무료 코드와 프리미엄 라이선스의 차이", "desc": "추천 코드, 관리자 코드, 프리미엄 라이선스 키가 각각 어떤 역할을 하는지 깔끔하게 구분했습니다.", "panelTitle": "운영용 키 관리", "panelText": "프리미엄 키와 관리자 코드는 index.html 내부 스크립트에서 수정할 수 있습니다. 실제 배포 전에는 테스트용 키를 운영용 키로 교체하세요.", "cards": [["FREE", "추천 코드", "무료 빌드에서 대기 시간을 건너뛰는 용도로 사용할 수 있습니다."], ["PREMIUM", "프리미엄 라이선스", "프리미엄 빌드를 열기 위한 전용 키입니다. 무료 추천 코드와 분리되어 작동합니다."], ["ADMIN", "관리자 코드", "관리자 확인용 코드로 무료와 프리미엄 게이트 모두에서 사용할 수 있습니다."], ["SECURITY", "키 분리 구조", "무료 코드와 프리미엄 키를 분리해 이용자가 어떤 권한인지 쉽게 구분할 수 있습니다."], ["NOTICE", "운영 팁", "실제 운영 시에는 프리미엄 키를 서버나 별도 데이터베이스에서 관리하는 구조로 확장하는 것이 좋습니다."], ["USER", "이용자 기준", "이용자는 자신이 받은 코드가 무료용인지 프리미엄용인지 쉽게 확인할 수 있습니다."]]}, "en": {"title": "Key System Guide", "kicker": "Difference between free codes and premium licenses", "desc": "Referral codes, admin codes, and premium license keys are separated so users know exactly what each one does.", "panelTitle": "Managing Production Keys", "panelText": "Premium keys and admin codes can be edited inside index.html. Before going live, replace test keys with your real production keys.", "cards": [["FREE", "Referral Code", "Can be used to skip the waiting time on free builds."], ["PREMIUM", "Premium License", "A dedicated key used to unlock premium builds. It works separately from free referral codes."], ["ADMIN", "Admin Code", "A management code that can unlock both free and premium gates."], ["SECURITY", "Separated Keys", "Free codes and premium keys are separated so users can clearly understand their access level."], ["NOTICE", "Operation Tip", "For real operation, consider managing premium keys with a server or database."], ["USER", "User Clarity", "Users can easily tell whether their code is for free access or premium access."]]}, "jp": {"title": "キーシステム案内", "kicker": "無料コードとプレミアムライセンスの違い", "desc": "紹介コード、管理者コード、プレミアムライセンスキーの役割を分かりやすく整理しました。", "panelTitle": "運用キー管理", "panelText": "プレミアムキーと管理者コードはindex.html内で編集できます。公開前にテスト用キーを本番用キーに変更してください。", "cards": [["FREE", "紹介コード", "無料ビルドの待機時間をスキップするために使えます。"], ["PREMIUM", "プレミアムライセンス", "プレミアムビルドを開くための専用キーです。無料紹介コードとは別に動作します。"], ["ADMIN", "管理者コード", "無料ゲートとプレミアムゲートの両方で使える管理用コードです。"], ["SECURITY", "キー分離構造", "無料コードとプレミアムキーを分けることで、権限を分かりやすくできます。"], ["NOTICE", "運用のヒント", "実運用ではサーバーやデータベースでプレミアムキーを管理する構成がおすすめです。"], ["USER", "ユーザー視点", "受け取ったコードが無料用かプレミアム用か簡単に確認できます。"]]}};
+const NAV={"ko": {"home": "홈", "help": "도움말", "keys": "키 안내", "updates": "업데이트", "back": "라이브러리로 돌아가기", "footer": "GSD Hub · Roblox 실행기 다운로드 허브"}, "en": {"home": "Home", "help": "Help", "keys": "Key Guide", "updates": "Updates", "back": "Back to Library", "footer": "GSD Hub · Roblox Executor Download Hub"}, "jp": {"home": "ホーム", "help": "ヘルプ", "keys": "キー案内", "updates": "更新情報", "back": "ライブラリへ戻る", "footer": "GSD Hub · Robloxエグゼキューター ダウンロードハブ"}};
+function setPageLang(lang){
+    localStorage.setItem("gsd_lang",lang);
+    document.documentElement.lang=lang==="jp"?"ja":lang;
+    document.getElementById("langSelect").value=lang;
+    const p=PAGE[lang]||PAGE.ko;
+    const n=NAV[lang]||NAV.ko;
+    document.querySelectorAll("[data-nav]").forEach(a=>a.textContent=n[a.dataset.nav]);
+    document.getElementById("kicker").textContent=p.kicker;
+    document.getElementById("title").textContent=p.title;
+    document.title=p.title+" · GSD Hub";
+    document.getElementById("desc").textContent=p.desc;
+    document.getElementById("backBtn").textContent=n.back;
+    document.getElementById("panelTitle").textContent=p.panelTitle;
+    document.getElementById("panelText").textContent=p.panelText;
+    document.getElementById("footerText").textContent=n.footer;
+    document.getElementById("cards").innerHTML=p.cards.map((c,i)=>`
+        <div class="card ${i%2?'gold':''}">
+            <div class="badge">${c[0]}</div>
+            <h3>${c[1]}</h3>
+            <p>${c[2]}</p>
+        </div>
+    `).join("");
+}
+setPageLang(localStorage.getItem("gsd_lang")||"ko");
+</script>
+
+<script>
+function openAdminPanel(){
+    const code = prompt("관리자 인증 코드를 입력하세요.");
+    if(code === "13119gkgma@"){
+        window.location.href="/admin/";
+    } else if(code !== null){
+        alert("인증 실패");
+    }
+}
+</script>
+
+</body></html>

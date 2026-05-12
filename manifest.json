@@ -1,0 +1,223 @@
+{
+  "builds": [
+    {
+      "id": "xeno",
+      "platform": "windows",
+      "license": "free",
+      "version": "1.3.40",
+      "format": "ZIP",
+      "file": "downloads/xeno_windows_free_v1.3.40.zip",
+      "name": {
+        "ko": "Xeno Windows",
+        "en": "Xeno Windows",
+        "jp": "Xeno Windows"
+      },
+      "desc": {
+        "ko": "Windows용 Xeno Roblox 실행기 빌드",
+        "en": "Xeno Roblox executor build for Windows",
+        "jp": "Windows向けXeno Robloxエグゼキュータービルド"
+      },
+      "recommended": 95,
+      "updated": "2026-05-11",
+      "robloxVersion": "",
+      "sourceType": "website",
+      "sourceUrl": "https://www.xeno.now/",
+      "sourceVersion": "1.3.40"
+    },
+    {
+      "id": "delta",
+      "platform": "windows",
+      "license": "free",
+      "version": "1.0",
+      "format": "ZIP",
+      "file": "downloads/delta_windows_free_v1.0.zip",
+      "name": {
+        "ko": "Delta Windows",
+        "en": "Delta Windows",
+        "jp": "Delta Windows"
+      },
+      "desc": {
+        "ko": "Windows용 무료 Roblox 실행기 빌드",
+        "en": "Free Roblox executor build for Windows",
+        "jp": "Windows向け無料Robloxエグゼキュータービルド"
+      },
+      "recommended": 80,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "1.0"
+    },
+    {
+      "id": "nova",
+      "platform": "mac",
+      "license": "free",
+      "version": "1.1",
+      "format": "ZIP",
+      "file": "downloads/nova_macos_free_v1.1.zip",
+      "name": {
+        "ko": "Nova macOS",
+        "en": "Nova macOS",
+        "jp": "Nova macOS"
+      },
+      "desc": {
+        "ko": "macOS용 무료 실행기 빌드",
+        "en": "Free executor build for macOS",
+        "jp": "macOS向け無料ビルド"
+      },
+      "recommended": 70,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "1.1"
+    },
+    {
+      "id": "flux",
+      "platform": "android",
+      "license": "free",
+      "version": "1.0",
+      "format": "APK",
+      "file": "downloads/flux_android_free_v1.0.apk",
+      "name": {
+        "ko": "Flux Android",
+        "en": "Flux Android",
+        "jp": "Flux Android"
+      },
+      "desc": {
+        "ko": "Android용 무료 모바일 실행기 빌드",
+        "en": "Free mobile executor build for Android",
+        "jp": "Android向け無料モバイルビルド"
+      },
+      "recommended": 72,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "1.0"
+    },
+    {
+      "id": "lumen",
+      "platform": "ios",
+      "license": "free",
+      "version": "1.0",
+      "format": "MOBILECONFIG",
+      "file": "downloads/lumen_ios_free_v1.0.mobileconfig",
+      "name": {
+        "ko": "Lumen iOS",
+        "en": "Lumen iOS",
+        "jp": "Lumen iOS"
+      },
+      "desc": {
+        "ko": "iOS용 무료 모바일 구성 빌드",
+        "en": "Free mobile configuration build for iOS",
+        "jp": "iOS向け無料モバイル構成ビルド"
+      },
+      "recommended": 60,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "1.0"
+    },
+    {
+      "id": "nebula",
+      "platform": "windows",
+      "license": "paid",
+      "version": "2.4",
+      "format": "ZIP",
+      "file": "downloads/nebula_windows_premium_v2.4.zip",
+      "name": {
+        "ko": "Nebula Premium",
+        "en": "Nebula Premium",
+        "jp": "Nebula Premium"
+      },
+      "desc": {
+        "ko": "Windows용 프리미엄 Roblox 실행기 빌드",
+        "en": "Premium Roblox executor build for Windows",
+        "jp": "Windows向けプレミアムRobloxエグゼキュータービルド"
+      },
+      "recommended": 98,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "2.4"
+    },
+    {
+      "id": "aurora",
+      "platform": "mac",
+      "license": "paid",
+      "version": "3.0",
+      "format": "ZIP",
+      "file": "downloads/aurora_macos_premium_v3.0.zip",
+      "name": {
+        "ko": "Aurora macOS",
+        "en": "Aurora macOS",
+        "jp": "Aurora macOS"
+      },
+      "desc": {
+        "ko": "macOS용 프리미엄 실행기 빌드",
+        "en": "Premium executor build for macOS",
+        "jp": "macOS向けプレミアムビルド"
+      },
+      "recommended": 94,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "3.0"
+    },
+    {
+      "id": "inferno",
+      "platform": "android",
+      "license": "paid",
+      "version": "2.0",
+      "format": "APK",
+      "file": "downloads/inferno_android_premium_v2.0.apk",
+      "name": {
+        "ko": "Inferno Android",
+        "en": "Inferno Android",
+        "jp": "Inferno Android"
+      },
+      "desc": {
+        "ko": "Android용 프리미엄 모바일 실행기 빌드",
+        "en": "Premium mobile executor build for Android",
+        "jp": "Android向けプレミアムモバイルビルド"
+      },
+      "recommended": 90,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "2.0"
+    },
+    {
+      "id": "vertex",
+      "platform": "ios",
+      "license": "paid",
+      "version": "2.5",
+      "format": "MOBILECONFIG",
+      "file": "downloads/vertex_ios_premium_v2.5.mobileconfig",
+      "name": {
+        "ko": "Vertex iOS",
+        "en": "Vertex iOS",
+        "jp": "Vertex iOS"
+      },
+      "desc": {
+        "ko": "iOS용 프리미엄 모바일 구성 빌드",
+        "en": "Premium mobile configuration build for iOS",
+        "jp": "iOS向けプレミアムモバイル構成ビルド"
+      },
+      "recommended": 88,
+      "updated": "2026-05-09",
+      "robloxVersion": "",
+      "sourceType": "manual",
+      "sourceUrl": "",
+      "sourceVersion": "2.5"
+    }
+  ],
+  "site": {
+    "robloxVersion": ""
+  }
+}

@@ -1,0 +1,5 @@
+Xeno-v1.3.40.zip was added as downloads/xeno_windows_free_v1.3.40.zip
+Manifest entry id: xeno
+Platform: windows
+License: free
+Version: 1.3.40
